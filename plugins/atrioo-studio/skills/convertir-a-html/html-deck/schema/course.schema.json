@@ -219,6 +219,10 @@
             "url": {
               "type": "string"
             },
+            "image": {
+              "type": "string",
+              "description": "Photo for the right half of the cover, relative to the course (the original's cover photo). Without it the cover shows drawn art."
+            },
             "art": {
               "type": "object",
               "properties": {

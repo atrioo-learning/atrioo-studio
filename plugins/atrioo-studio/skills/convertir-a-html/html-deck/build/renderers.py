@@ -47,6 +47,9 @@ def cover(s, c):
     badge = s.get('badge')
     badge_html = (f'<div class="badge pop"{d(1600)}><div class="dot">{badge["mark"]}</div><div><b>{badge["title"]}</b><br>'
                   f'<span style="color:var(--ink-2)">{badge["text"]}</span></div></div>') if badge else ''
+    # the original's own cover photo when it has one; otherwise drawn art in the theme colours
+    photo = (f'<div class="cover-photo" aria-hidden="true"><img src="{c.asset(s["image"])}" alt=""></div>' if s.get('image')
+             else f'<div class="cover-photo art{"" if bubbles else " default-art"}" aria-hidden="true">{bubbles}</div>')
     return f'''{c.logo('left rise')}
   <div class="cover-text">
     <h1>{words}</h1>
@@ -54,7 +57,7 @@ def cover(s, c):
     <p class="sub rise"{d(1100)}>{s.get('subtitle', '')}</p>
     {f'<p class="url rise"{d(1300)}>{s["url"]}</p>' if s.get('url') else ''}
   </div>
-  <div class="cover-photo art{'' if bubbles else ' default-art'}" aria-hidden="true">{bubbles}</div>
+  {photo}
   {badge_html}'''
 
 

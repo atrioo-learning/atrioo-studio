@@ -242,6 +242,8 @@ class Mapper:
             r = done('cover', titleWords=lines)
             if sub:
                 r['subtitle'] = ' '.join(p['html'] for p in sub['paragraphs'])
+            if sl.get('layoutPhoto'):     # the photo of the original cover, kept in its layout
+                r['image'] = sl['layoutPhoto']['file']
             return r, warn
 
         # 2 video: an online video in the slide (or a picture linking to YouTube / Vimeo) becomes a video slide;

@@ -171,7 +171,7 @@ Los enlaces de la PPT (web o correo) se conservan como `<a href>` (solo `https:/
 
 0. **Decoración fuera**: las imágenes pequeñas (menos del 3 % de la diapositiva: iconos, logos), el texto de marca junto a un logo y los números de paso dibujados en círculos no son contenido. Un texto alternativo que es solo un nombre de archivo («preencoded.png», «image3.jpg») cuenta como vacío.
 1. **video**: un vídeo online insertado (Insertar > Vídeo > Vídeos en línea) o una imagen enlazada a YouTube o Vimeo; el texto corto queda como pie. Va antes que la portada: una primera diapositiva con vídeo no es portada.
-1. **cover**: primera diapositiva con título y poco texto (puede llevar un logo). Subtítulo: el marcador de subtítulo, si no el de texto, si no el texto más grande.
+1. **cover**: primera diapositiva con título y poco texto (puede llevar un logo). Subtítulo: el marcador de subtítulo, si no el de texto, si no el texto más grande. Si su diseño (slide layout) trae una foto grande, esa foto va en `image` y la portada la muestra en lugar del dibujo del motor. El logo se busca en el patrón y en los diseños que usan las diapositivas: gana la imagen pequeña junto a un borde que aparece en más diapositivas.
 2. **table**: hay una tabla (máx. 8 filas; el resto se avisa). Un **gráfico** nativo pasa a tabla (categorías y valores) si la diapositiva es sobre todo el gráfico; si lleva mucho texto, sus datos van al informe.
 3. **quote**: texto entre comillas sin marcador de título, o con título si no hay nada más que la cita y su autor; autor en una línea que empieza por "—".
 4. **image-text**: hay imagen (se queda la más grande); con texto al lado o a pantalla completa. PNG/SVG → `contain`, fotos → `cover`.

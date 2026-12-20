@@ -302,6 +302,26 @@ def notes_text(pp, slide_part):
     return '\n'.join(lines)
 
 
+def layout_photo(pp, layout, lroot, W, H, media_dir):
+    """The big photo that the slide layout itself shows (a cover template often keeps it there, not on the slide)."""
+    best = None
+    for el in lroot.iter('{%s}pic' % NS['p']):
+        pos, blip = xfrm(el), el.find('.//a:blip', NS)
+        target = pp.rels(layout).get(blip.get(R_EMBED), (None, None))[1] if blip is not None and blip.get(R_EMBED) else None
+        ext = os.path.splitext(target or '')[1].lower()
+        if pos and target in pp.names and ext in ('.jpg', '.jpeg', '.png') and pos[2] * pos[3] >= 0.2 * W * H \
+                and (best is None or pos[2] * pos[3] > best[0][2] * best[0][3]):
+            best = (pos, target, ext)
+    if not best:
+        return None
+    os.makedirs(media_dir, exist_ok=True)
+    fname = 'cover-photo' + best[2]
+    with open(os.path.join(media_dir, fname), 'wb') as f:
+        f.write(pp.z.read(best[1]))
+    x, y, w, h = best[0]
+    return {'file': 'media/' + fname, 'pos': {'x': round(x / W, 3), 'y': round(y / H, 3), 'w': round(w / W, 3), 'h': round(h / H, 3)}}
+
+
 def extract(pptx_path, out_dir):
     pp = Pptx(pptx_path)
     pres = 'ppt/presentation.xml'
@@ -323,7 +343,12 @@ def extract(pptx_path, out_dir):
             if s.get('pos'):
                 x, y, w, h = s['pos']
                 s['pos'] = {'x': round(x / W, 3), 'y': round(y / H, 3), 'w': round(w / W, 3), 'h': round(h / H, 3)}
-        slides.append({'index': n, 'hidden': sroot.get('show') == '0', 'layout': lname, 'shapes': shapes, 'notes': notes_text(pp, part)})
+        slide = {'index': n, 'hidden': sroot.get('show') == '0', 'layout': lname, 'shapes': shapes, 'notes': notes_text(pp, part)}
+        if n == 1 and lroot is not None:
+            photo = layout_photo(pp, layout, lroot, W, H, media_dir)
+            if photo:
+                slide['layoutPhoto'] = photo
+        slides.append(slide)
     core = pp.xml('docProps/core.xml')
     title = ''
     if core is not None:

@@ -67,24 +67,47 @@ def _colour(el):
     return None
 
 
-def _logo(z, master, media_dir, slide_w, slide_h):
-    """The smallest picture of the slide master that sits near an edge: usually the logo."""
-    if not master or master not in z.namelist():
-        return None
-    root, rels, best = ET.fromstring(z.read(master)), _rels(z, master), None
-    for pic in root.iter(P + 'pic'):
-        blip = pic.find('.//' + A + 'blip')
-        off, ext = pic.find('.//' + A + 'off'), pic.find('.//' + A + 'ext')
-        if blip is None or off is None or ext is None or blip.get(R_EMBED) not in rels:
+def _used_parts(z):
+    """Slide layouts and masters, each with the number of slides that use it (most used first)."""
+    use = Counter()
+    for typ, slide in _rels(z, 'ppt/presentation.xml').values():
+        if typ != 'slide':
             continue
-        x, y, w, h = (int(off.get('x', 0)), int(off.get('y', 0)), int(ext.get('cx', 0)), int(ext.get('cy', 0)))
-        if not (w and h) or w * h > 0.12 * slide_w * slide_h:      # backgrounds and big pictures are not logos
+        for t, layout in _rels(z, slide).values():
+            if t == 'slideLayout':
+                use[layout] += 1
+                for t2, master in _rels(z, layout).values():
+                    if t2 == 'slideMaster':
+                        use[master] += 1
+    return use
+
+
+def _logo(z, parts, media_dir, slide_w, slide_h):
+    """The logo: a small picture near an edge of the masters and layouts the slides use.
+    Many templates keep it on each layout rather than on the master; the picture on most slides wins, then the smallest."""
+    seen = {}
+    for part, weight in parts.items():
+        if part not in z.namelist():
             continue
-        edge = min(x, y, slide_w - x - w, slide_h - y - h) < 0.12 * min(slide_w, slide_h)
-        target = rels[blip.get(R_EMBED)][1]
-        kind = LOGO_TYPES.get(os.path.splitext(target)[1].lower())
-        if edge and kind and target in z.namelist() and (best is None or w * h < best[0]):
-            best = (w * h, target, kind)
+        root, rels, here = ET.fromstring(z.read(part)), _rels(z, part), set()
+        for pic in root.iter(P + 'pic'):
+            blip = pic.find('.//' + A + 'blip')
+            xf = pic.find('.//' + A + 'xfrm')        # not './/a:ext': an a:extLst of the picture can come first
+            off, ext = (xf.find(A + 'off'), xf.find(A + 'ext')) if xf is not None else (None, None)
+            if blip is None or off is None or ext is None or blip.get(R_EMBED) not in rels:
+                continue
+            x, y, w, h = (int(off.get('x', 0)), int(off.get('y', 0)), int(ext.get('cx', 0)), int(ext.get('cy', 0)))
+            if not (w and h) or w * h > 0.12 * slide_w * slide_h:      # backgrounds and big pictures are not logos
+                continue
+            edge = min(x, y, slide_w - x - w, slide_h - y - h) < 0.12 * min(slide_w, slide_h)
+            target = rels[blip.get(R_EMBED)][1]
+            kind = LOGO_TYPES.get(os.path.splitext(target)[1].lower())
+            if edge and kind and target in z.namelist() and target not in here:
+                here.add(target)
+                n, area, _ = seen.get(target, (0, w * h, kind))
+                seen[target] = (n + weight, min(area, w * h), kind)
+    best = max(((n, -area, t, k) for t, (n, area, k) in seen.items()), default=None)
+    best = best and (None, best[2], best[3])
     if not best:
         return None
     data = z.read(best[1])
@@ -240,7 +263,7 @@ def read(path, media_dir):
     if master:
         size = ET.fromstring(z.read('ppt/presentation.xml')).find(P + 'sldSz')
         if size is not None:
-            logo = _logo(z, master, media_dir, int(size.get('cx')), int(size.get('cy')))
+            logo = _logo(z, _used_parts(z) or Counter({master: 1}), media_dir, int(size.get('cx')), int(size.get('cy')))
     # Office's own theme says little: the colours and fonts painted on the slides or the page say more
     pal, used = _palette(*_usage(z))
     if colors.get('accent1') in OFFICE_ACCENT1 and pal.get('accent1'):
