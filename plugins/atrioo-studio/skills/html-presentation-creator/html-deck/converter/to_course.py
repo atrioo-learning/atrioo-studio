@@ -191,6 +191,23 @@ class Mapper:
         return out
 
     @staticmethod
+    def split_lines(paras):
+        """A paragraph made of short lines (Shift+Enter between them) -> one paragraph per line."""
+        out = []
+        for p in paras:
+            lines = [x for x in re.split(r'<br\s*/?>|\n', p['html']) if plain(x).strip()]
+            if len(lines) > 1 and all(words(plain(x)) <= 14 for x in lines):
+                out.extend(dict(p, html=x.strip(), text=plain(x).strip()) for x in lines)
+            else:
+                out.append(p)
+        return out
+
+    @staticmethod
+    def list_like(paras):
+        """Two to eight short lines written without bullets: still a list, not prose."""
+        return 2 <= len(paras) <= 8 and all(words(p['text']) <= 14 and '<br' not in p['html'] for p in paras)
+
+    @staticmethod
     def notes(text):
         lines = [escape(x, quote=False) for x in text.split('\n') if x.strip()]
         return {'text': lines} if lines else None
@@ -245,6 +262,22 @@ class Mapper:
             if sl.get('layoutPhoto'):     # the photo of the original cover, kept in its layout
                 r['image'] = sl['layoutPhoto']['file']
             return r, warn
+
+        # 1b slides every training deck has, recognised by their words or their layout's name
+        alltext = plain(' '.join([title] + [p['text'] for p in paras])).strip()
+        if not first and not videos and not tables:
+            if re.fullmatch(r"(?i)(questions?|q\s*&\s*a|any questions)\s*\??", alltext) \
+                    or (not alltext and re.search(r'(?i)question|q\s*&\s*a', sl.get('layout') or '')):
+                r = done('section', title=title or 'Questions?')
+                r['label'] = r['title'] = r['title'] if r['title'].rstrip().endswith('?') else r['title'].rstrip() + '?'
+                return r, warn
+            if re.fullmatch(r"(?i)(thank\s*you|thanks)( (very much|for (your|listening|joining|attending)[^.!]*))?[.!]*", alltext):
+                return done('closing', big=[escape(alltext, quote=False)]), warn
+            goal_title = re.search(r'(?i)^(in this (class|session|course|module|unit|lesson|workshop),? you will|'
+                                   r'(learning )?(objectives|goals|outcomes)|by the end of (this|the))', plain(title))
+            if goal_title and paras and len(paras) <= 8:
+                items = [p['html'] for p in paras if p['text'].strip()]
+                return done('objectives', title=title, items=items), warn
 
         # 2 video: an online video in the slide (or a picture linking to YouTube / Vimeo) becomes a video slide;
         # it opens inside the deck. Short text stays as its caption.
@@ -329,7 +362,8 @@ class Mapper:
                 r['caption'] = f'<a href="{escape(img["link"])}">{escape(img["alt"] or host, quote=False)}</a>'
             if paras:
                 r['imageSide'] = 'right' if (img.get('pos') or {}).get('x', 1) >= 0.35 else 'left'
-                if all(p['bullet'] for p in paras):
+                paras = self.split_lines(paras)
+                if all(p['bullet'] for p in paras) or self.list_like(paras):
                     r['bullets'] = [b if isinstance(b, str) else b['text'] for b in self.to_bullets(paras)
                                     for b in ([b] + [x for x in (b.get('sub') or [])] if isinstance(b, dict) else [b])]
                 else:

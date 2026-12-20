@@ -243,8 +243,12 @@ def walk_shapes(pp, slide_part, layout, tree, out, media_dir, counter):
                 uri = el.find('.//a:graphicData', NS)
                 kind = (uri.get('uri') or '').rsplit('/', 1)[-1] if uri is not None else 'unknown'
                 data = chart_data(pp, slide_part, el) if kind == 'chart' else None
+                paras = smartart_paragraphs(pp, slide_part, el) if kind == 'diagram' else None
                 if data:
                     out.append(dict(data, kind='chart', pos=xfrm(el)))
+                elif paras:     # a SmartArt: its text as a list (level 0 = the shapes, level 1 = the text inside them)
+                    out.append({'kind': 'text', 'role': 'body', 'name': 'SmartArt', 'pos': xfrm(el), 'paragraphs': paras,
+                                'smartart': True})
                 else:
                     out.append({'kind': 'unsupported', 'what': kind, 'pos': xfrm(el)})
         elif tag in ('cxnSp',):
@@ -302,6 +306,82 @@ def notes_text(pp, slide_part):
     return '\n'.join(lines)
 
 
+DGM = 'http://schemas.openxmlformats.org/drawingml/2006/diagram'
+
+
+def smartart_paragraphs(pp, slide_part, frame):
+    """The text of a SmartArt, in the order of its diagram tree: one paragraph per line, the level
+    from the depth in the tree. None when it has no text."""
+    ids = frame.find('.//{%s}relIds' % DGM)
+    target = pp.rels(slide_part).get(ids.get('{%s}dm' % NS['r']) if ids is not None else None, (None, None))[1]
+    root = pp.xml(target) if target in pp.names else None
+    if root is None:
+        return None
+    pts, text = {}, {}
+    for pt in root.iter('{%s}pt' % DGM):
+        typ = pt.get('type', 'node')
+        pts[pt.get('modelId')] = typ
+        if typ in ('node', 'asst'):
+            t = pt.find('{%s}t' % DGM)
+            text[pt.get('modelId')] = [x for x in (paragraphs(t, True) if t is not None else []) if x['text'].strip()]
+    kids = {}
+    for c in root.iter('{%s}cxn' % DGM):
+        if c.get('type', 'parOf') == 'parOf':
+            kids.setdefault(c.get('srcId'), []).append((int(c.get('srcOrd') or 0), c.get('destId')))
+    out = []
+
+    def walk(mid, depth):
+        for _, k in sorted(kids.get(mid, [])):
+            if pts.get(k) in ('node', 'asst'):
+                for x in text.get(k, []):
+                    out.append(dict(x, level=min(depth + x['level'], 2), bullet=True))
+                walk(k, depth + 1)
+    for mid, typ in pts.items():
+        if typ == 'doc':
+            walk(mid, 0)
+    return out or None
+
+
+URL_LIKE = re.compile(r'^(https?://|www\.)\S+$', re.I)
+
+
+def layout_shapes(pp, layout, lroot, W, H, media_dir, cache):
+    """What the slide layout itself draws on every slide that uses it: text that is not a placeholder (a fixed
+    heading such as "Key Takeaways", a list) and its biggest photo. Designed templates often keep content there."""
+    if layout in cache:
+        return cache[layout]
+    texts, photo = [], None
+    tree = lroot.find('p:cSld/p:spTree', NS)
+    for el in (tree.iter('{%s}sp' % NS['p']) if tree is not None else []):
+        tx = el.find('p:txBody', NS)
+        if ph_info(el) or tx is None:
+            continue
+        paras = [x for x in paragraphs(tx, False, pp.rels(layout)) if x['text'].strip()]
+        pos = xfrm(el)
+        if not paras or (pos and pos[1] > 0.9 * H) or all(URL_LIKE.match(x['text'].strip()) for x in paras):
+            continue      # a footer or a web address
+        texts.append({'kind': 'text', 'role': 'other', 'name': 'layout', 'pos': pos, 'paragraphs': paras, 'fromLayout': True})
+    for el in (tree.iter('{%s}pic' % NS['p']) if tree is not None else []):
+        pos, blip = xfrm(el), el.find('.//a:blip', NS)
+        if ph_info(el) or not pos or blip is None or not blip.get(R_EMBED):
+            continue
+        target = pp.rels(layout).get(blip.get(R_EMBED), (None, None))[1]
+        ext = os.path.splitext(target or '')[1].lower()
+        if target in pp.names and ext in ('.jpg', '.jpeg', '.png') and pos[2] * pos[3] >= 0.12 * W * H \
+                and (photo is None or pos[2] * pos[3] > photo[0][2] * photo[0][3]):
+            photo = (pos, target, ext)
+    img = None
+    if photo:
+        os.makedirs(media_dir, exist_ok=True)
+        fname = 'layout-' + os.path.splitext(os.path.basename(photo[1]))[0] + photo[2]
+        with open(os.path.join(media_dir, fname), 'wb') as f:
+            f.write(pp.z.read(photo[1]))
+        img = {'kind': 'image', 'file': 'media/' + fname, 'alt': '', 'pos': photo[0], 'format': photo[2][1:],
+               'decorative': True, 'link': None, 'fromLayout': True}
+    cache[layout] = (texts, img)
+    return cache[layout]
+
+
 def layout_photo(pp, layout, lroot, W, H, media_dir):
     """The big photo that the slide layout itself shows (a cover template often keeps it there, not on the slide)."""
     best = None
@@ -330,7 +410,7 @@ def extract(pptx_path, out_dir):
     W, H = int(size.get('cx')), int(size.get('cy'))
     rels = pp.rels(pres)
     media_dir = os.path.join(out_dir, 'media')
-    counter, slides = [0], []
+    counter, slides, lcache = [0], [], {}
     for n, sid in enumerate(root.findall('p:sldIdLst/p:sldId', NS), 1):
         part = rels[sid.get(R_ID)][1]
         sroot = pp.xml(part)
@@ -339,6 +419,12 @@ def extract(pptx_path, out_dir):
         lname = lroot.find('p:cSld', NS).get('name', '') if lroot is not None else ''
         shapes = []
         walk_shapes(pp, part, layout, sroot.find('p:cSld/p:spTree', NS), shapes, media_dir, counter)
+        if lroot is not None and n > 1 and sroot.find('p:cSld', NS) is not None and sroot.get('showMasterSp') != '0':
+            ltexts, lphoto = layout_shapes(pp, layout, lroot, W, H, media_dir, lcache)
+            big_own = any(s['kind'] == 'image' and s.get('pos') and s['pos'][2] * s['pos'][3] >= 0.06 * W * H for s in shapes)
+            shapes = [dict(t, paragraphs=[dict(x) for x in t['paragraphs']]) for t in ltexts] + shapes
+            if lphoto and not big_own:
+                shapes.append(dict(lphoto))
         for s in shapes:  # positions as fractions
             if s.get('pos'):
                 x, y, w, h = s['pos']
