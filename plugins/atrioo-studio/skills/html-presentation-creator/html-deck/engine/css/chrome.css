@@ -117,5 +117,8 @@ html.view .popt,html.view .sv,html.view .wd,html.view .ans{cursor:default}
 #mediaOv .mo-hint{color:rgba(255,255,255,.75);font-size:13px;margin:8px 0 0}
 #mediaOv .mo-msg{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:40px;text-align:center;color:#fff}
 #mediaOv .mo-msg p{font-size:22px;max-width:720px;line-height:1.4;margin:0}
+#mediaOv .mo-snap{justify-content:flex-start;gap:14px;padding:18px 24px}
+#mediaOv .mo-snap img{flex:1;min-height:0;max-width:100%;object-fit:contain;object-position:top;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.4);background:#fff}
+#mediaOv .mo-snap p{font-size:17px}
 #mediaOv .mo-go{font-size:18px;font-weight:700;padding:12px 22px;border-radius:10px;background:#fff;color:var(--ink);text-decoration:none}
 #mediaOv .mo-go:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}

@@ -142,6 +142,18 @@ def build(course_dir, out_dir=None, fonts='embed'):
     css += '\n' + theme_css(course, course_dir)                    # brand sits on top of slide styles
     css += '\n'.join(rd(ENGINE, 'css', f) for f in CSS_FILES[5:])  # a11y, reader, chrome win over brand
     meta = {'id': slug, 'title': course['title'], 'org': course.get('org', ''), 'lang': langs[0]}
+    links = {}   # what converter/link_check.py found: pages that cannot be shown inside the deck, with their snapshot
+    for url, li in (course.get('links') or {}).items():
+        if li.get('embed') is False:
+            links[url] = {'embed': False}
+            if li.get('image') and os.path.isfile(os.path.join(course_dir, li['image'])):
+                links[url]['image'] = ctx.asset(li['image'])
+            if li.get('title'):
+                links[url]['title'] = li['title']
+            if li.get('checked'):
+                links[url]['checked'] = li['checked']
+    if links:
+        meta['links'] = links
     ui = os.path.join(ENGINE, 'i18n', f'{langs[0]}.json')   # the engine's own buttons in the source language
     if os.path.exists(ui):
         meta['ui'] = json.loads(rd(ui))

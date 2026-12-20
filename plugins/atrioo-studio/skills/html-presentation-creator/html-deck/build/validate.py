@@ -164,6 +164,24 @@ def validate(course):
                 e.append(f'{path}: event handlers and javascript: URLs are not allowed')
             elif tag == 'a' and not re.fullmatch(r'\s*href="(https?://|mailto:)[^"<>\s]+"\s*', attrs or ''):
                 e.append(f'{path}: a link needs only href="https://…" or href="mailto:…"')
+    links = course.get('links')
+    if links is not None:
+        if not isinstance(links, dict):
+            e.append('links: an object {"https://…": {"embed": true|false, …}}')
+        else:
+            for url, li in links.items():
+                if not re.fullmatch(r'https?://[^"<>\s]+', url):
+                    e.append(f'links: "{url[:80]}" is not an http(s) address')
+                elif not isinstance(li, dict) or not isinstance(li.get('embed'), bool):
+                    e.append(f'links["{url[:80]}"]: needs "embed": true or false')
+                else:
+                    bad = set(li) - {'embed', 'image', 'title', 'checked'}
+                    if bad:
+                        e.append(f'links["{url[:80]}"]: unknown field(s) {", ".join(sorted(bad))}')
+                    if 'image' in li and not (isinstance(li['image'], str) and re.fullmatch(r'[\w./-]+\.(jpe?g|png|webp)', li['image']) and '..' not in li['image']):
+                        e.append(f'links["{url[:80]}"].image: a relative path to a jpg, png or webp')
+                    if 'title' in li and not (isinstance(li['title'], str) and len(li['title']) <= 200):
+                        e.append(f'links["{url[:80]}"].title: text of up to 200 characters')
     th = course.get('theme') or {}
     if 'font' in th and not (isinstance(th['font'], str) and re.fullmatch(r'[A-Za-z0-9 \-]{2,40}', th['font'])):
         e.append('theme.font: a font family name (letters, digits, spaces, hyphens)')

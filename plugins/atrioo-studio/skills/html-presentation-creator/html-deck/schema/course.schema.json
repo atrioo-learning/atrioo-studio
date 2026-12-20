@@ -135,6 +135,34 @@
           "type": "string"
         }
       }
+    },
+    "links": {
+      "type": "object",
+      "description": "Set by converter/link_check.py: for each linked web page, whether it can be shown inside the deck's viewer. embed false: the deck shows the snapshot (image) with a button to open the real page, or, with no snapshot, opens it in a new tab. Links not listed open in the viewer as before.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "embed"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "embed": {
+            "type": "boolean"
+          },
+          "image": {
+            "type": "string",
+            "description": "Snapshot of the page (relative path, e.g. media/link-01.jpg)."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "checked": {
+            "type": "string",
+            "description": "Date of the check (YYYY-MM-DD)."
+          }
+        }
+      }
     }
   },
   "$defs": {

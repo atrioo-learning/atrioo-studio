@@ -440,10 +440,28 @@
     mediaOv.querySelector('.mo-hint').textContent = m.kind==='web' ? t('If the page stays blank, it does not allow being shown inside another one: open it in the browser.') : t('If the video does not play, open it in the browser.');
     const box=mediaOv.querySelector('.mo-frame'); box.textContent='';
     if(m.kind==='youtube' && location.protocol==='file:'){   // YouTube refuses to play inside a page opened as a file (error 153)
+      // one click: the video opens on YouTube in a new tab (at its start second); the viewer only if the browser blocks it
+      const w=window.open(m.url, '_blank'); if(w){ try{ w.opener=null; }catch(x){} return; }
       const msg=document.createElement('div'); msg.className='mo-msg';
       const p=document.createElement('p'); p.textContent=t('YouTube does not play videos inside a presentation opened as a file. Open it in the browser, or present from atrioo Live or a web address.');
       const go=document.createElement('a'); go.className='mo-go'; go.href=m.url; go.target='_blank'; go.rel='noopener noreferrer'; go.textContent=t('Watch on YouTube');
       msg.append(p, go); box.appendChild(msg); mediaOv.querySelector('.mo-hint').textContent='';
+      mediaOv.hidden=false; document.documentElement.classList.add('media-open'); go.focus(); return;
+    }
+    const li=m.kind==='web' && META.links && META.links[m.url];   // checked when the course was converted (converter/link_check.py)
+    if(li && li.embed===false){   // the site forbids being shown inside another page: its snapshot, or straight to a new tab
+      const open=()=>{ const w=window.open(m.url, '_blank'); if(w){ try{ w.opener=null; }catch(x){} } return !!w; };
+      if(!li.image && open()) return;
+      const msg=document.createElement('div'); msg.className='mo-msg'+(li.image?' mo-snap':'');
+      if(li.image){
+        const img=document.createElement('img'); img.src=li.image; img.alt=t('Snapshot of the page')+(li.title?': '+li.title:'');
+        const p=document.createElement('p'); p.textContent=t('Snapshot of the page')+(li.checked?' ('+li.checked+')':'')+'. '+t('This site cannot be shown live inside the presentation.');
+        msg.append(img, p);
+      } else {
+        const p=document.createElement('p'); p.textContent=t('This site cannot be shown live inside the presentation.'); msg.append(p);
+      }
+      const go=document.createElement('a'); go.className='mo-go'; go.href=m.url; go.target='_blank'; go.rel='noopener noreferrer'; go.textContent=t('Open the real page');
+      msg.appendChild(go); box.appendChild(msg); mediaOv.querySelector('.mo-hint').textContent='';
       mediaOv.hidden=false; document.documentElement.classList.add('media-open'); go.focus(); return;
     }
     const f=document.createElement('iframe');

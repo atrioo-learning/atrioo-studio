@@ -162,5 +162,8 @@
   "Play video": "Ver vídeo",
   "Video": "Vídeo",
   "YouTube does not play videos inside a presentation opened as a file. Open it in the browser, or present from atrioo Live or a web address.": "YouTube no reproduce vídeos dentro de una presentación abierta como archivo. Ábrelo en el navegador, o presenta desde atrioo Live o desde una dirección web.",
-  "Watch on YouTube": "Ver en YouTube"
+  "Watch on YouTube": "Ver en YouTube",
+  "Snapshot of the page": "Captura de la página",
+  "This site cannot be shown live inside the presentation.": "Esta web no se deja mostrar en directo dentro de la presentación.",
+  "Open the real page": "Abrir la web real"
 }

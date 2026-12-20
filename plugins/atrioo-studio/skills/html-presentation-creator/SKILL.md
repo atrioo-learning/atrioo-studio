@@ -131,6 +131,15 @@ If the user asks for a faithful conversion with no activities, skip the redesign
 
 ## 4. Build
 
+**Web links** (when the course links to web pages): many sites refuse to be shown inside another page and would stay blank in the deck's viewer. Check them first:
+
+```bash
+python3 <skill>/html-deck/converter/link_check.py "<work>/course"
+```
+
+It looks at each linked page. Pages that allow it open live in the deck; for the others it saves a snapshot (Chrome, Edge or Chromium needed) that the deck shows with an "Open the real page" button, or, without a snapshot, the deck opens the page in a new tab. Tell the user which links became snapshots and that a snapshot shows the page as it was today.
+
+
 ```bash
 python3 <skill>/html-deck/build/build.py "<work>/course" --out "<work>"
 ```
