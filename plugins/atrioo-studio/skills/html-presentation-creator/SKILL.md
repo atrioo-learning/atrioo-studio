@@ -94,7 +94,8 @@ Every new slide needs a short `label` (the name in the slide list), as well as i
 
 | The original has | Use |
 |---|---|
-| a written dialogue or a chat | `chat-scenario` (with reactions) |
+| a written dialogue (chat, call, meeting), up to 12 lines | `conversation` (a phone screen, one message per arrow press, questions to discuss at the end) |
+| a short exchange of 3 lines or fewer, to react to | `chat-scenario` (with reaction buttons) |
 | "Discuss what went wrong" | `chat-scenario`, `flip-cards` or `open-question` |
 | a question with one right answer, a "match these" task | `quiz` (one per question) |
 | "how well do you...", self assessment | `scale` |

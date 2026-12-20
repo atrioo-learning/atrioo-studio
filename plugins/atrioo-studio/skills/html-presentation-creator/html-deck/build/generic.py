@@ -1,6 +1,6 @@
 """Generic content slides: the converter's targets for content that is not an activity.
 
-section · bullets · image-text · columns · quote · table · video · model · compare · role-play
+section · bullets · image-text · columns · quote · table · video · model · compare · role-play · conversation
 Long text is handled at runtime: elements with class .fit shrink their font until they fit.
 """
 import re
@@ -168,6 +168,45 @@ def role_play(s, c):
             f'<div class="r-mid">{rounds}{time}</div>{scen}</div>')
 
 
+def _initials(name):
+    words = [w for w in re.sub(r'<[^>]+>', '', name).replace('·', ' ').split() if w[:1].isalpha()]
+    return ''.join(w[0] for w in words[:2]).upper() or '?'
+
+
+def conversation(s, c):
+    """A dialogue on a phone screen: one message per arrow press, the other side "typing…" before it
+    answers. Older messages scroll up as in a real chat. Optional context on the right, and questions
+    to discuss as the last step."""
+    msgs = s['messages']
+    others = {m['who'] for m in msgs if m.get('from', 'them') == 'them' and m.get('who')}
+    group = len(others) > 1
+    feed = []
+    for m in msgs:
+        side = 'me' if m.get('from') == 'me' else 'them'
+        typing = m.get('typing', side == 'them')
+        who = f'<span class="cv-who">{m["who"]}</span>' if m.get('who') and (group or s.get('showNames')) else ''
+        ticks = '<span class="cv-ticks" aria-hidden="true">✓✓</span>' if side == 'me' else ''
+        meta = f'<span class="cv-meta">{m.get("time", "")}{ticks}</span>' if m.get('time') or ticks else ''
+        dots = '<span class="cv-dots" aria-hidden="true"><i></i><i></i><i></i></span>' if typing else ''
+        label = '' if who else f'<span class="sr">{m.get("who", "")}: </span>' if m.get('who') else ''
+        feed.append(f'<div class="cv-msg step {side}{" typing" if typing else ""}">{dots}<div class="cv-b">{who}{label}{m["text"]}{meta}</div></div>')
+    head = s.get('with') or (sorted(others)[0] if len(others) == 1 else '')
+    status = s.get('status', 'online')
+    top = (f'<div class="cv-top"><span class="cv-av" aria-hidden="true">{_initials(head) if head else "💬"}</span>'
+           f'<div><b>{head}</b><small>{status}</small></div></div>')
+    side_html = ''
+    if s.get('scenario') or s.get('ask'):
+        sc = f'<p class="cv-scen rise"{d(250)}>{s["scenario"]}</p>' if s.get('scenario') else ''
+        ask = ''
+        if s.get('ask'):
+            qs = ''.join(f'<li>{q}</li>' for q in s['ask'])
+            ask = f'<div class="cv-ask step"><h3>{s.get("askLabel", "Discuss")}</h3><ul>{qs}</ul></div>'
+        side_html = f'<div class="cv-side">{sc}{ask}</div>'
+    solo = '' if side_html else ' solo'
+    return (f'{c.logo()}\n  {heading(s)}\n'
+            f'  <div class="cv-phone{solo} rise"{d(150)}>{top}<div class="cv-feed" aria-live="polite">{"".join(feed)}</div></div>\n  {side_html}')
+
+
 GENERIC_TYPES = {
     'section':    (section,    's-sec',   None),
     'bullets':    (bullets,    's-bul',   None),
@@ -179,4 +218,5 @@ GENERIC_TYPES = {
     'model':      (model,      's-model', None),
     'compare':    (compare,    's-cmp',   None),
     'role-play':  (role_play,  's-role',  None),
+    'conversation': (conversation, 's-conv', None),
 }

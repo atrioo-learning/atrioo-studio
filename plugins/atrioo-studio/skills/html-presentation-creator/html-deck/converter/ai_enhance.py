@@ -71,7 +71,8 @@ You never write HTML pages, CSS or JavaScript: you only fill course.json, follow
    Content that is not an activity also has visual types: a model, acronym or set of steps
    (each part with a name and a short text) -> `model` (`flow: true` for a process); weak vs strong,
    before vs after, myth vs fact -> `compare`; role-play instructions (roles, rounds, scenarios)
-   -> `role-play`. Use them instead of `bullets` or `table` when the content has that shape.
+   -> `role-play`; a written dialogue (chat, call, meeting) of up to 12 lines -> `conversation`
+   (`chat-scenario` for 3 lines or fewer with reactions). Use them instead of `bullets` or `table` when the content has that shape.
    Do not force an activity: a plain list stays `bullets`. At most one new activity per 3 slides.
 3. Add `explain` to every slide except cover and section: one or two plain sentences with the
    key idea, written for a learner reviewing the deck alone (no "as you can see", no clicks).

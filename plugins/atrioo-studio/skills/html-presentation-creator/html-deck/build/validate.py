@@ -43,6 +43,7 @@ REQUIRED = {
     'model': ['title', 'parts'],
     'compare': ['title', 'left', 'right', 'rows'],
     'role-play': ['title', 'roles'],
+    'conversation': ['title', 'messages'],
     'quote': ['text'],
     'table': ['title', 'header', 'rows'],
     'video': ['url'],
@@ -238,6 +239,16 @@ def validate(course):
             for k, r in enumerate(s.get('rows', [])):
                 if not r.get('left') or not r.get('right'):
                     e.append(f'{where}: row {k + 1} needs left and right')
+        if t == 'conversation':
+            if not 2 <= len(s.get('messages', [])) <= 12:
+                e.append(f'{where}: 2 to 12 messages are needed')
+            for k, m in enumerate(s.get('messages', [])):
+                if not m.get('text'):
+                    e.append(f'{where}: message {k + 1} needs text')
+                if m.get('from', 'them') not in ('me', 'them'):
+                    e.append(f'{where}: message {k + 1} from must be "me" or "them"')
+            if len(s.get('ask', [])) > 4:
+                e.append(f'{where}: at most 4 questions in ask')
         if t == 'role-play':
             if not 2 <= len(s.get('roles', [])) <= 3:
                 e.append(f'{where}: 2 or 3 roles are needed')

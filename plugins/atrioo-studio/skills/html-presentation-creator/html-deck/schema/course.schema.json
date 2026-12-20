@@ -1771,6 +1771,76 @@
           ]
         },
         {
+          "description": "A dialogue on a phone screen (chat, call or meeting transcript): one message per arrow press, the other side shows \"typing…\" first, older messages scroll up. from: \"me\" = right side. Optional scenario text and questions to discuss (ask) as the last step.",
+          "properties": {
+            "type": {
+              "const": "conversation"
+            },
+            "title": {
+              "type": "string"
+            },
+            "kicker": {
+              "type": "string"
+            },
+            "with": {
+              "type": "string",
+              "description": "Name in the phone header (default: the other person)."
+            },
+            "status": {
+              "type": "string"
+            },
+            "showNames": {
+              "type": "boolean"
+            },
+            "scenario": {
+              "type": "string"
+            },
+            "messages": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "enum": [
+                      "me",
+                      "them"
+                    ]
+                  },
+                  "who": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "time": {
+                    "type": "string"
+                  },
+                  "typing": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "text"
+                ]
+              }
+            },
+            "ask": {
+              "$ref": "#/$defs/texts",
+              "maxItems": 4
+            },
+            "askLabel": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "title",
+            "messages"
+          ]
+        },
+        {
           "description": "A large quotation with author.",
           "properties": {
             "type": {
