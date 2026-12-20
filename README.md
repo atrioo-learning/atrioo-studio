@@ -1,6 +1,6 @@
 # atrioo Studio
 
-A **Claude Code** plugin that turns static training material into **interactive HTML presentations** for live training.
+An agent skill that turns static training material into **interactive HTML presentations** for live training. It works in **Claude Code, GitHub Copilot, Codex, Gemini** and any other agent that reads Agent Skills (`SKILL.md`).
 
 Input: **PowerPoint (.pptx, .ppt) · PDF · Word (.docx, .doc) · Text (.txt, .md)**
 
@@ -8,7 +8,7 @@ Sample output: [`examples/interactive-course-example.html`](examples/interactive
 
 ## What it does
 
-Claude converts the original and redesigns it as a training session:
+Your agent converts the original and redesigns it as a training session:
 
 - **Entrance animations** on every slide
 - **Live activities**: poll, quiz, rating scale, word cloud, open question. The trainer adds the answers from the meeting chat, with no server.
@@ -31,19 +31,35 @@ Claude converts the original and redesigns it as a training session:
 
 ## Installation
 
-In Claude Code:
+**Claude Code** (plugin, with automatic updates):
 
 ```
 /plugin marketplace add atrioo-learning/atrioo-studio
 /plugin install atrioo-studio@atrioo-studio
 ```
 
+**GitHub Copilot, Codex, Gemini, Cursor and other agents**, with the [GitHub CLI](https://cli.github.com) 2.90 or later:
+
+```bash
+gh skill install atrioo-learning/atrioo-studio html-presentation-creator --scope user
+```
+
+It asks which agent to install it for; add `--agent github-copilot`, `codex`, `gemini-cli`, `antigravity-cli`, `cursor` and so on to choose it directly. Update it later with `gh skill update`.
+
+**Gemini CLI**, with its own command:
+
+```bash
+gemini skills install https://github.com/atrioo-learning/atrioo-studio.git --path plugins/atrioo-studio/skills/html-presentation-creator
+```
+
+**By hand**: download this repository and copy the folder `plugins/atrioo-studio/skills/html-presentation-creator` to `~/.agents/skills/` (Codex, Gemini, Copilot) or `~/.copilot/skills/` (Copilot). Keep the folder whole: `SKILL.md` needs the `html-deck` and `tools` folders next to it.
+
 Requirements: **Python 3.9 or later**. No external libraries.
 **.ppt and .doc** files need [LibreOffice](https://www.libreoffice.org). You can also save the file as .pptx or .docx instead.
 
 ## Usage
 
-Ask Claude in your own words:
+Ask your agent in your own words:
 
 > Turn `safety-course.pptx` into an interactive HTML presentation
 
@@ -51,12 +67,12 @@ Ask Claude in your own words:
 
 > Convert the Word file to HTML as it is, with no added activities
 
-You can also call the skill directly with `/atrioo-studio:html-presentation-creator`.
+In Claude Code you can also call the skill directly with `/atrioo-studio:html-presentation-creator`.
 
 ## How it works
 
 ```
-original ──converter──▶ course.json ──Claude adds activities──▶ course.json ──build──▶ deck.html + deck-learner.html
+original ──converter──▶ course.json ──the agent adds activities──▶ course.json ──build──▶ deck.html + deck-learner.html
 ```
 
 The **html-deck** engine lives in `plugins/atrioo-studio/skills/html-presentation-creator/html-deck/`:

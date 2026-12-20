@@ -5,7 +5,7 @@ description: Turns a PowerPoint (PPTX/PPT), PDF, Word file (DOCX/DOC), TXT or Ma
 
 # Turn training material into an interactive HTML presentation
 
-Use the **html-deck** engine, bundled in `html-deck/` inside this skill's folder (call that folder `<skill>`). It only needs Python 3.9+ with the standard library, no `pip install`.
+Use the **html-deck** engine, bundled in `html-deck/` inside this skill's folder. Call that folder `<skill>`: it is the folder that holds this SKILL.md (for example `~/.agents/skills/html-presentation-creator`, or the plugin folder in Claude Code). It only needs Python 3.9+ with the standard library, no `pip install`. The commands below use `python3`; on Windows, if `python3` is not found, use `python` or `py -3`.
 
 The result is two self-contained HTML files that work offline and when opened straight from disk:
 - `deck.html`: the trainer version (notes, presenter view, live questions)
@@ -53,7 +53,7 @@ The converter only reads text and pictures. Diagrams, icons, coloured boxes and 
 python3 <skill>/tools/render_original.py "<file>" "<work>/original"
 ```
 
-It uses LibreOffice, or on macOS PowerPoint, Keynote, Word or Pages (the app opens for a moment; tell the user), and writes `slide-NN.png` plus contact sheets `sheet-N.png` with 12 numbered slides each. Read every contact sheet, and open single slides where the detail matters. If it cannot render, design from the text and the pictures in `course/media/`, and say so in your summary.
+It uses LibreOffice, or on macOS PowerPoint, Keynote, Word or Pages (the app opens for a moment; tell the user), and writes `slide-NN.png` plus contact sheets `sheet-N.png` with 12 numbered slides each. Read every contact sheet, and open single slides where the detail matters. If it cannot render, or you cannot view images, design from the text and the pictures in `course/media/`, and say so in your summary.
 
 While you look, note:
 - slides whose content is a picture or a diagram (a model, a process, icons with labels): the converter left them empty or as plain text;
