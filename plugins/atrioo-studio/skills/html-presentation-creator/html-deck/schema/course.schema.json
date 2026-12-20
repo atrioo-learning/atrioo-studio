@@ -1561,6 +1561,216 @@
           ]
         },
         {
+          "description": "A model, acronym or process (e.g. a 5-letter feedback model): one coloured tile per part with a big letter or number, its name and a short explanation; the parts appear one by one. flow: true draws arrows between parts (a process).",
+          "properties": {
+            "type": {
+              "const": "model"
+            },
+            "title": {
+              "type": "string"
+            },
+            "kicker": {
+              "type": "string"
+            },
+            "flow": {
+              "type": "boolean"
+            },
+            "parts": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "letter": {
+                    "type": "string",
+                    "description": "Letter of the acronym (empty = step number)."
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "points": {
+                    "$ref": "#/$defs/texts",
+                    "maxItems": 4
+                  },
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "note": {
+              "type": "string",
+              "description": "One line under the model."
+            }
+          },
+          "required": [
+            "type",
+            "title",
+            "parts"
+          ]
+        },
+        {
+          "description": "Two sides compared row by row (ineffective vs effective, before vs after, myth vs fact); rows appear one by one.",
+          "properties": {
+            "type": {
+              "const": "compare"
+            },
+            "title": {
+              "type": "string"
+            },
+            "kicker": {
+              "type": "string"
+            },
+            "left": {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "type": "string"
+                },
+                "tone": {
+                  "enum": [
+                    "bad",
+                    "good",
+                    "neutral"
+                  ]
+                }
+              },
+              "required": [
+                "heading"
+              ]
+            },
+            "right": {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "type": "string"
+                },
+                "tone": {
+                  "enum": [
+                    "bad",
+                    "good",
+                    "neutral"
+                  ]
+                }
+              },
+              "required": [
+                "heading"
+              ]
+            },
+            "rows": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "left": {
+                    "type": "string"
+                  },
+                  "right": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "left",
+                  "right"
+                ]
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "title",
+            "left",
+            "right",
+            "rows"
+          ]
+        },
+        {
+          "description": "Role-play instructions: 2 or 3 roles with their task, the rounds, an optional time and up to 4 scenarios (appear one by one).",
+          "properties": {
+            "type": {
+              "const": "role-play"
+            },
+            "title": {
+              "type": "string"
+            },
+            "kicker": {
+              "type": "string"
+            },
+            "roles": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "task": {
+                    "type": "string"
+                  },
+                  "badge": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "task"
+                ]
+              }
+            },
+            "rounds": {
+              "$ref": "#/$defs/texts",
+              "maxItems": 4
+            },
+            "time": {
+              "type": "string"
+            },
+            "scenariosLabel": {
+              "type": "string"
+            },
+            "scenarios": {
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ]
+              }
+            }
+          },
+          "required": [
+            "type",
+            "title",
+            "roles"
+          ]
+        },
+        {
           "description": "A large quotation with author.",
           "properties": {
             "type": {

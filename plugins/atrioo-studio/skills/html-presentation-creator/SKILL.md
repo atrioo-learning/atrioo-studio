@@ -85,7 +85,7 @@ The one limit of `--apply`: every picture in `course.json` (the `image` of a sli
 
 **Rebuild what the conversion lost**, using what you saw:
 - an empty or wrong slide becomes what the original shows: "Questions?" → `section`, "Thank you" → `closing`, "In this class, you will" → `objectives`;
-- a diagram becomes a real slide type: a model with 2 to 4 parts → `flip-cards` or `columns`, 5 or more parts → `columns` plus `flip-cards`, or one slide per part; a 2×2 model → `quadrants`; a process → `chain` (4 stages) or `columns`; boxes with scenarios → `flip-cards` or `columns`;
+- a diagram becomes a real slide type: a model, an acronym or a set of steps (2 to 6 parts) → `model`, with `flow: true` for a process; a 2×2 model → `quadrants`; weak versus strong, before versus after → `compare`;
 - text that was a list in the original but came out as paragraphs becomes `bullets`.
 
 Every new slide needs a short `label` (the name in the slide list), as well as its `type`.
@@ -104,7 +104,9 @@ Every new slide needs a short `label` (the name in the slide list), as well as i
 | weak sentences or feedback to improve | `rewrite` |
 | one message said in different ways | `style-switch` |
 | a decision with consequences | `branching` or `flip-cards` |
-| role play instructions | `columns` (Role A / Role B / Scenario) with clear steps in the notes |
+| role play instructions | `role-play` (roles, rounds, time and up to 4 scenarios), with clear steps in the notes |
+| a model, acronym or framework the session teaches | `model` (one tile per part, built one by one) |
+| ineffective versus effective, myth versus fact | `compare` (row by row) |
 | commitments, next steps, action planning | `action-plan` |
 | a famous line | `quote` |
 

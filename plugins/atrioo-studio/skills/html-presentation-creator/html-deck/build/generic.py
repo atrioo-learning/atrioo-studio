@@ -1,6 +1,6 @@
 """Generic content slides: the converter's targets for content that is not an activity.
 
-section · bullets · image-text · columns · quote · table · video
+section · bullets · image-text · columns · quote · table · video · model · compare · role-play
 Long text is handled at runtime: elements with class .fit shrink their font until they fit.
 """
 import re
@@ -99,6 +99,75 @@ def video(s, c):
 
 
 # type -> (renderer, section CSS class, engine hook)
+PALETTE = ['#2F6FB0', '#2E8366', '#5E7F22', '#A0700A', '#B95A1F', '#7448A3']   # one colour per part of a model (white text reads on all)
+
+
+def _ink_on(hexcol):
+    """White or dark text for a coloured tile, whichever reads better (WCAG contrast)."""
+    c = [int(hexcol[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    l = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    return '#ffffff' if 1.05 / (l + 0.05) >= (l + 0.05) / 0.0644 else '#1E2328'
+
+
+def model(s, c):
+    """A model, acronym or process: one tile per part, built one by one (each arrow press shows the next)."""
+    parts = s['parts']
+    tiles = []
+    for i, pt in enumerate(parts):
+        col = pt.get('color') or PALETTE[i % len(PALETTE)]
+        letter = f'<div class="m-letter">{pt["letter"]}</div>' if pt.get('letter') else f'<div class="m-letter num">{i + 1}</div>'
+        body = f'<p>{pt["text"]}</p>' if pt.get('text') else ''
+        if pt.get('points'):
+            body += '<ul>' + ''.join(f'<li>{x}</li>' for x in pt['points']) + '</ul>'
+        arrow = '<span class="m-arrow" aria-hidden="true"></span>' if s.get('flow') and i < len(parts) - 1 else ''
+        tiles.append(f'<div class="m-part step" style="--mc:{a(col)};--mt:{_ink_on(col)}"><div class="m-head">{letter}<div class="m-name">{pt["name"]}</div></div>'
+                     f'<div class="m-body fit">{body}</div>{arrow}</div>')
+    note = f'<p class="cnote step">{s["note"]}</p>' if s.get('note') else ''
+    wn = ' with-note' if note else ''
+    return (f'{c.logo()}\n  {heading(s)}\n'
+            f'  <div class="g-body{wn}"><div class="m-row{" flow" if s.get("flow") else ""}" style="grid-template-columns:repeat({len(parts)},1fr)">{"".join(tiles)}</div></div>\n  {note}')
+
+
+def compare(s, c):
+    """Two sides compared row by row (weak and strong, before and after, myth and fact)."""
+    L, R = s['left'], s['right']
+    tone = lambda side, dflt: side.get('tone') or dflt
+    rows = []
+    for r in s['rows']:
+        lab = f'<div class="c-label">{r["label"]}</div>' if r.get('label') else ''
+        rows.append(f'<div class="c-row step">{lab}<div class="c-cell l">{r["left"]}</div><span class="c-arrow" aria-hidden="true">{ARROW_SVG}</span>'
+                    f'<div class="c-cell r">{r["right"]}</div></div>')
+    labels = ' labels' if any(r.get('label') for r in s['rows']) else ''
+    note = f'<p class="cnote step">{s["note"]}</p>' if s.get('note') else ''
+    wn = ' with-note' if note else ''
+    return (f'{c.logo()}\n  {heading(s)}\n'
+            f'  <div class="g-body{wn}"><div class="c-grid{labels}">'
+            f'<div class="c-head l t-{tone(L, "bad")} rise"{d(150)}>{L["heading"]}</div><div></div>'
+            f'<div class="c-head r t-{tone(R, "good")} rise"{d(250)}>{R["heading"]}</div>'
+            f'<div class="c-rows fit">{"".join(rows)}</div></div></div>\n  {note}')
+
+
+def role_play(s, c):
+    """A role play: who does what, the rounds, and the scenarios to choose from."""
+    roles = ''.join(f'<div class="r-role rise"{d(150 + 120 * i)}><span class="r-badge">{r.get("badge") or "ABC"[i]}</span>'
+                    f'<div><h3>{r["name"]}</h3><p>{r["task"]}</p></div></div>' for i, r in enumerate(s['roles']))
+    rounds = ''
+    if s.get('rounds'):
+        rounds = '<ol class="r-rounds rise"' + d(450) + '>' + ''.join(f'<li><b>{k + 1}</b><span>{x}</span></li>' for k, x in enumerate(s['rounds'])) + '</ol>'
+    time = f'<span class="chip r-time rise"{d(500)}>⏱ {s["time"]}</span>' if s.get('time') else ''
+    scen = ''
+    if s.get('scenarios'):
+        cards = ''.join(f'<div class="r-scen step"><span class="r-n">{k + 1}</span><h4>{x["title"]}</h4><p>{x.get("text", "")}</p></div>'
+                        for k, x in enumerate(s['scenarios']))
+        lab = f'<h3 class="r-slabel rise"{d(550)}>{s.get("scenariosLabel", "Scenarios")}</h3>'
+        scen = f'{lab}<div class="r-scens" style="grid-template-columns:repeat({len(s["scenarios"])},1fr)">{cards}</div>'
+    many = ' with-scen' if scen else ''
+    return (f'{c.logo()}\n  {heading(s)}\n'
+            f'  <div class="g-body r-wrap{many}"><div class="r-roles" style="grid-template-columns:repeat({len(s["roles"])},1fr)">{roles}</div>'
+            f'<div class="r-mid">{rounds}{time}</div>{scen}</div>')
+
+
 GENERIC_TYPES = {
     'section':    (section,    's-sec',   None),
     'bullets':    (bullets,    's-bul',   None),
@@ -107,4 +176,7 @@ GENERIC_TYPES = {
     'quote':      (quote,      's-quote', None),
     'table':      (table,      's-tab',   None),
     'video':      (video,      's-video', 'video'),
+    'model':      (model,      's-model', None),
+    'compare':    (compare,    's-cmp',   None),
+    'role-play':  (role_play,  's-role',  None),
 }

@@ -40,6 +40,9 @@ REQUIRED = {
     'bullets': ['title', 'bullets'],
     'image-text': ['image'],
     'columns': ['title', 'columns'],
+    'model': ['title', 'parts'],
+    'compare': ['title', 'left', 'right', 'rows'],
+    'role-play': ['title', 'roles'],
     'quote': ['text'],
     'table': ['title', 'header', 'rows'],
     'video': ['url'],
@@ -218,6 +221,30 @@ def validate(course):
                 e.append(f'{where}: start is a whole number of seconds (0 to 86400)')
         if t == 'columns' and not 2 <= len(s.get('columns', [])) <= 4:
             e.append(f'{where}: 2 to 4 columns are needed')
+        if t == 'model':
+            if not 2 <= len(s.get('parts', [])) <= 6:
+                e.append(f'{where}: 2 to 6 parts are needed')
+            for k, pt in enumerate(s.get('parts', [])):
+                if not pt.get('name'):
+                    e.append(f'{where}: part {k + 1} needs a name')
+                if pt.get('color') and not re.fullmatch(r'#[0-9A-Fa-f]{6}', str(pt['color'])):
+                    e.append(f'{where}: part {k + 1} color must be like #2F80C3')
+        if t == 'compare':
+            for side in ('left', 'right'):
+                if not (s.get(side) or {}).get('heading'):
+                    e.append(f'{where}: {side} needs a heading')
+            if not 1 <= len(s.get('rows', [])) <= 6:
+                e.append(f'{where}: 1 to 6 rows are needed')
+            for k, r in enumerate(s.get('rows', [])):
+                if not r.get('left') or not r.get('right'):
+                    e.append(f'{where}: row {k + 1} needs left and right')
+        if t == 'role-play':
+            if not 2 <= len(s.get('roles', [])) <= 3:
+                e.append(f'{where}: 2 or 3 roles are needed')
+            if len(s.get('scenarios', [])) > 4:
+                e.append(f'{where}: at most 4 scenarios')
+            if len(s.get('rounds', [])) > 4:
+                e.append(f'{where}: at most 4 rounds')
         if t == 'table':
             w = len(s.get('header', []))
             for r, row in enumerate(s.get('rows', [])):
