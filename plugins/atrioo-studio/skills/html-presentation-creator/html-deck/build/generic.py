@@ -3,6 +3,7 @@
 section · bullets · image-text · columns · quote · table · video · model · compare · role-play · conversation
 Long text is handled at runtime: elements with class .fit shrink their font until they fit.
 """
+import itertools
 import re
 from html import escape
 from urllib.parse import urlparse
@@ -28,7 +29,9 @@ def _body(block):
 def section(s, c):
     num = f'<div class="sec-num rise"{d(100)}>{s["number"]}</div>' if s.get('number') else ''
     sub = f'<p class="sec-sub rise"{d(450)}>{s["subtitle"]}</p>' if s.get('subtitle') else ''
-    return (f'<div class="sec-ring" aria-hidden="true"></div>\n  {c.logo()}\n  {num}\n'
+    photo = (f'<div class="sec-photo" aria-hidden="true"><img src="{c.asset(s["image"])}" alt=""></div>\n  '
+             if s.get('image') else '')      # a photo of the original across the whole slide, under a tint
+    return (f'{photo}<div class="sec-ring" aria-hidden="true"></div>\n  {c.logo()}\n  {num}\n'
             f'  <h2 class="rise"{d(250)}>{s["title"]}</h2>\n  {sub}')
 
 
@@ -210,6 +213,32 @@ def conversation(s, c):
             f'  <div class="cv-phone{solo} rise"{d(150)}>{top}<div class="cv-feed" aria-live="polite">{"".join(feed)}</div></div>\n  {side_html}')
 
 
+_XID = itertools.count(1)
+
+
+def explore(s, c):
+    """Tiles to click (stages, areas, options, tabs of a case): each one shows its own detail in the panel below."""
+    items = s['items']
+    uid = f'x{next(_XID)}'      # ids for tab and panel, unique in the deck
+    tabs, panels = [], []
+    for i, it in enumerate(items):
+        on = i == 0
+        ic = it.get('icon') or str(i + 1)
+        tabs.append(f'<button class="x-tab" role="tab" id="{uid}-xt{i}" aria-controls="{uid}-xp{i}" aria-selected="{"true" if on else "false"}">'
+                    f'<span class="x-ic" aria-hidden="true">{ic}</span><span class="x-lb">{it["label"]}</span></button>')
+        body = f'<h3>{it.get("heading") or it["label"]}</h3>'
+        if it.get('text'):
+            body += f'<p>{it["text"]}</p>'
+        if it.get('points'):
+            body += '<ul>' + ''.join(f'<li>{x}</li>' for x in it['points']) + '</ul>'
+        panels.append(f'<div class="x-panel fit{" on" if on else ""}" role="tabpanel" id="{uid}-xp{i}" aria-labelledby="{uid}-xt{i}">{body}</div>')
+    hint = f'<p class="x-hint rise"{d(150)}><span class="chip">{s["hint"]}</span></p>' if s.get('hint') else ''
+    wh = ' with-hint' if hint else ''
+    return (f'{c.logo()}\n  {heading(s)}\n  {hint}\n'
+            f'  <div class="x-tabs rise{wh}"{d(200)} role="tablist" style="--n:{len(items)}">{"".join(tabs)}</div>\n'
+            f'  <div class="x-panels rise{wh}"{d(350)}>{"".join(panels)}</div>')
+
+
 GENERIC_TYPES = {
     'section':    (section,    's-sec',   None),
     'bullets':    (bullets,    's-bul',   None),
@@ -222,4 +251,5 @@ GENERIC_TYPES = {
     'compare':    (compare,    's-cmp',   None),
     'role-play':  (role_play,  's-role',  None),
     'conversation': (conversation, 's-conv', None),
+    'explore':    (explore,    's-explore', 'explore'),
 }

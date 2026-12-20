@@ -28,8 +28,8 @@
 
 /* ---------- 3 stats ---------- */
 .s-why .panel{position:absolute;right:0;top:0;width:410px;height:720px;background:var(--sky);border-top-left-radius:120px;border-bottom-left-radius:120px}
-.s-why .panel img{position:absolute;left:60px;top:120px;width:300px;height:470px;border-radius:70px 0 70px 0}
-.s-why .stats{position:absolute;left:64px;top:140px;width:780px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.s-why .panel img{position:absolute;left:60px;top:120px;width:300px;height:470px;border-radius:70px 0 70px 0;object-fit:cover}
+.s-why .stats{position:absolute;left:64px;top:140px;width:780px;display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:18px}
 .s-why .card{border-radius:18px;padding:22px 20px;background:#fff;border:1px solid var(--line);min-height:300px}
 .s-why .ring{width:130px;height:130px;position:relative;margin-bottom:16px}
 .s-why .ring svg{width:130px;height:130px;transform:rotate(-90deg)}
@@ -89,6 +89,8 @@
 
 /* ---------- 6 chat scenario ---------- */
 .s-chat .ph{position:absolute;left:64px;top:140px;width:380px;height:520px;border-radius:60px 0 60px 0}
+.s-chat .ph.photo{overflow:hidden}
+.s-chat .ph.photo img{width:100%;height:100%;object-fit:cover;display:block}
 .s-chat .scen{position:absolute;left:490px;top:140px;width:720px;font-size:19px;line-height:1.45;color:var(--ink-2)}
 .s-chat .scen b{color:var(--ink)}
 .s-chat .win{position:absolute;left:490px;top:250px;width:720px;height:250px;border-radius:16px;background:#F5F5F9;border:1px solid #E3E3EA;padding:20px 22px;display:flex;flex-direction:column;gap:14px;justify-content:flex-end}
@@ -211,6 +213,11 @@
 .s-close .three{position:absolute;left:64px;right:64px;top:420px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .s-close .three div{background:#fff;border-radius:18px;padding:22px 24px;font-size:18px;line-height:1.4}
 .s-close .three b{display:block;font-size:30px;color:var(--blue);margin-bottom:6px}
+.s-close .cl-photo{position:absolute;right:0;top:0;width:440px;height:720px;overflow:hidden;border-bottom-left-radius:220px}
+.s-close .cl-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.s-close .three.with-photo{right:504px;grid-template-columns:1fr;top:400px;gap:10px}
+.s-close .three.with-photo div{padding:12px 18px}
+.s-close .three.with-photo b{font-size:20px;display:inline;margin-right:8px}
 .s-close .next{position:absolute;left:64px;bottom:40px;font-size:18px;color:var(--ink-2)}
 .s-close .next b{color:var(--ink)}
 .s-close .blob{position:absolute;right:-120px;top:-140px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,255,255,0) 70%)}

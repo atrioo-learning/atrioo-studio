@@ -110,9 +110,23 @@ Every new slide needs a short `label` (the name in the slide list), as well as i
 | ineffective versus effective, myth versus fact | `compare` (row by row) |
 | commitments, next steps, action planning | `action-plan` |
 | a famous line | `quote` |
+| 2 to 8 items that each have their own explanation (stages, areas, options, the tabs of a case) | `explore` (tiles to click, each one shows its detail in a panel) |
+| figures or research results | `stats` (2 or 3 figures with the source in `cite`) |
+| a figure the group could guess first | `estimate` (they guess on a slider, then the real value appears) |
+| a process with a strategy at each stage | `chain` |
+| what others see versus what lies underneath | `iceberg` |
+| a thought and a better way to see it | `reframe` |
+| naming feelings | `emotion-wheel` |
+| physical signals of stress or emotion | `body-map` |
+| a short calming or focusing exercise | `breathing` |
+| self check in levels (energy, stress, readiness) | `traffic-light` |
+| what I control, influence or cannot control | `sort-circles` |
+| a poll in an external tool with a link or QR code | `poll-qr` |
 
 Also:
 - Add `objectives` after the cover and `closing` at the end if they are missing.
+- **Vary the activities.** Before you settle on `open-question`, `poll` or `bullets`, check the table for a more specific type. Never use the same activity type three times in a row, and no type for more than a fifth of the activities (models and comparisons apart).
+- Photos of the original have good places: next to `stats` and `chat-scenario`, across a `section` slide, or on the right of the `closing` (`image`). Use them there instead of dropping them.
 - `flip-cards` works best with 2 or 4 cards.
 - Every live activity needs a unique `pollId` and a `chatHint` ("Type A, B or C in the chat").
 - Use the original speaker notes: they say what the trainer does. Turn them into the notes of each slide.
@@ -133,7 +147,7 @@ If there are validation errors, fix `ai-answer.md` and apply it again. For later
 python3 <skill>/tools/review_course.py "<work>/course"
 ```
 
-It lists what must be fixed (too much text, text slides in a row, single line goals, "Slide N" titles, text too long for its box) and the text slides that look like a visual type. Fix every "Must fix" item, in `course.json` or with a new answer, and run it again until it ends without one. Look at every "Worth a look" item and change it unless you have a reason; say that reason in your summary.
+It lists what must be fixed (too much text, text slides in a row, the same activity again and again, single line goals, "Slide N" titles, text too long for its box) and the text slides that look like a visual type. Fix every "Must fix" item, in `course.json` or with a new answer, and run it again until it ends without one. Look at every "Worth a look" item and change it unless you have a reason; say that reason in your summary.
 
 If the user asks for a faithful conversion with no activities, skip the redesign but still fix what the conversion lost.
 

@@ -127,6 +127,11 @@
       el._apply = a => set(a.v);
       r.addEventListener('input', ()=>{ if(MODE==='audience') act(el,{v:+r.value}); else act(el,{v:+r.value}); }); set(r.value);
     },
+    explore(el){
+      const tabs=[...el.querySelectorAll('.x-tab')], panels=[...el.querySelectorAll('.x-panel')];
+      el._apply = a => { tabs.forEach((x,k)=>x.setAttribute('aria-selected', k===a.k?'true':'false')); panels.forEach((x,k)=>x.classList.toggle('on', k===a.k)); };
+      tabs.forEach((x,k)=>x.addEventListener('click', ()=>act(el,{k})));     // a button: Enter and Space click it
+    },
     domains(el){
       const grid = el.querySelector('.grid'), qs4=[...el.querySelectorAll('.q4')];
       el._apply = a => { const q=qs4[a.n]; const open = !q.classList.contains('open'); qs4.forEach(x=>x.classList.remove('open')); q.classList.toggle('open', open); grid.classList.toggle('focus', open); };
@@ -606,6 +611,8 @@
   }
 
   const custom = {
+    explore(s){ const d=E('div'); s.querySelectorAll('.x-panel').forEach(pn=>{ const h=pn.querySelector('h3'); d.appendChild(E('h3', h?plain(h.textContent):''));
+      pn.querySelectorAll('p').forEach(p=>d.appendChild(E('p', plain(p.textContent)))); const li=[...pn.querySelectorAll('li')].map(x=>plain(x.textContent)); if(li.length) d.appendChild(list(li)); }); return d; },
     video(s){ const d=E('div', null, 'lin'), b=s.querySelector('[data-media]'); if(!b) return d;
       const a=document.createElement('a'); a.href=b.dataset.media; a.textContent=t('Play video')+': '+(b.dataset.mediaTitle||b.dataset.media); const p=E('p'); p.appendChild(a); d.appendChild(p);
       const cap=s.querySelector('.vcap'); if(cap) d.appendChild(E('p', plain(cap.textContent))); return d; },

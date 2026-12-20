@@ -74,6 +74,24 @@ You never write HTML pages, CSS or JavaScript: you only fill course.json, follow
    before vs after, myth vs fact -> `compare`; role-play instructions (roles, rounds, scenarios)
    -> `role-play`; a written dialogue (chat, call, meeting) of up to 12 lines -> `conversation`
    (`chat-scenario` for 3 lines or fewer with reactions). Use them instead of `bullets` or `table` when the content has that shape.
+   More specific types, for content with these shapes:
+   - 2 to 8 items that each have their own explanation (stages of a journey, areas, options, the
+     tabs of a case: assumptions, what the team can do, what the person can do) -> `explore`
+     (tiles to click, each shows its detail in a panel); much better than a long list or table;
+   - figures or research results in the original -> `stats` (2 or 3 figures, `cite` with the source);
+     a figure the group can guess first -> `estimate` (they guess, then the real value is revealed);
+   - a process with a strategy or option at each stage -> `chain`;
+   - what others see versus what lies underneath (behaviour and its causes) -> `iceberg`;
+   - a thought or sentence and a better way to see or say it -> `reframe` (`rewrite` to improve wording);
+   - one message said to different people or in different styles -> `style-switch`;
+   - naming feelings -> `emotion-wheel`; physical signals of stress or emotion -> `body-map`;
+   - a short calming or focusing exercise -> `breathing`; self-check in levels -> `traffic-light`;
+   - what I control, influence or cannot control -> `sort-circles`;
+   - a poll run in an external tool with a link or QR code in the original -> `poll-qr`.
+   `stats`, `chat-scenario`, `section` and `closing` take an optional `image` (a photo already in
+   the course): a section shows it across the whole slide, a closing on the right.
+   Vary the activities: prefer the most specific type that fits, and avoid the same activity type
+   three times in a row.
    Do not force an activity: a plain list stays `bullets`. At most one new activity per 3 slides.
 3. Add `explain` to every slide except cover and section: one or two plain sentences with the
    key idea, written for a learner reviewing the deck alone (no "as you can see", no clicks).

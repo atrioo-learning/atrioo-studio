@@ -84,10 +84,12 @@ def stats(s, c):
             vis = f'<div class="icon3">{ICONS.get(st.get("icon", "chat-check"), ICONS["chat-check"])}</div>'
         cards.append(f'<div class="card rise"{d(150 + 150 * i)}>\n      {vis}\n      <p>{st["text"]}</p>\n    </div>')
     icons = ''.join(f'<span>{x}</span>' for x in s.get('panelIcons', []))
-    return f'''<div class="panel"><div class="art-panel pop"{d(200)} aria-hidden="true">{icons}</div></div>
+    art = (f'<img class="pop"{d(200)} src="{c.asset(s["image"])}" alt="{a(s.get("alt", ""))}">' if s.get('image')
+           else f'<div class="art-panel pop"{d(200)} aria-hidden="true">{icons}</div>')     # a photo of the original, or the drawing
+    return f'''<div class="panel">{art}</div>
   {c.logo()}
   {heading(s)}
-  <div class="stats">
+  <div class="stats" style="--n:{len(cards)}">
     {chr(10).join(cards)}
   </div>
   {f'<div class="key rise"{d(800)}>{ARROW_SVG}{s["key"]}</div>' if s.get('key') else ''}
@@ -97,10 +99,12 @@ def stats(s, c):
 def closing(s, c):
     big = ''.join(f'<span class="rise"{d(100 + 250 * i)}>{x}</span>' for i, x in enumerate(s['big']))
     pts = '\n    '.join(f'<div class="pop"{d(700 + 150 * i)}><b>{p["title"]}</b>{p["text"]}</div>' for i, p in enumerate(s.get('points', [])))
+    photo = f'<div class="cl-photo pop"{d(300)} aria-hidden="true"><img src="{c.asset(s["image"])}" alt=""></div>' if s.get('image') else ''
     return f'''<div class="blob"></div>
+  {photo}
   {c.logo()}
   <div class="big">{big}</div>
-  <div class="three">
+  <div class="three{' with-photo' if photo else ''}">
     {pts}
   </div>
   {f'<p class="next rise"{d(1200)}>{s["nextLabel"]} <b>{s["next"]}</b></p>' if s.get('next') else ''}'''
@@ -174,7 +178,9 @@ def chat_scenario(s, c):
         else:
             msgs.append(body.replace(f'class="msg {m["from"]}"', f'class="msg {m["from"]} step"', 1))
     emos = '\n      '.join(f'<button class="emo">{r} <span class="n">0</span></button>' for r in s['reactions'])
-    return f'''<div class="ph pop art-chat"{d(150)} aria-hidden="true"><span>{s.get('artIcon', '💬')}</span></div>
+    ph = (f'<div class="ph pop photo"{d(150)}><img src="{c.asset(s["image"])}" alt="{a(s.get("alt", ""))}"></div>' if s.get('image')
+          else f'<div class="ph pop art-chat"{d(150)} aria-hidden="true"><span>{s.get("artIcon", "💬")}</span></div>')
+    return f'''{ph}
   {c.logo()}
   {heading(s)}
   <p class="scen rise"{d(250)}>{s['scenario']}</p>

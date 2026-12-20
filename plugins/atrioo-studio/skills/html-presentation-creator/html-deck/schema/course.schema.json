@@ -345,6 +345,13 @@
             "cite": {
               "type": "string",
               "description": "Source of the figures. Mark invented figures as illustrative."
+            },
+            "image": {
+              "type": "string",
+              "description": "Optional photo from the original (media/...), shown in place of the drawing."
+            },
+            "alt": {
+              "type": "string"
             }
           },
           "required": [
@@ -382,6 +389,10 @@
             },
             "next": {
               "type": "string"
+            },
+            "image": {
+              "type": "string",
+              "description": "Optional photo from the course (media/...), on the right."
             }
           },
           "required": [
@@ -632,6 +643,13 @@
             "reactions": {
               "$ref": "#/$defs/texts",
               "maxItems": 5
+            },
+            "image": {
+              "type": "string",
+              "description": "Optional photo from the original (media/...), shown in place of the drawing."
+            },
+            "alt": {
+              "type": "string"
             }
           },
           "required": [
@@ -1449,6 +1467,10 @@
             },
             "subtitle": {
               "type": "string"
+            },
+            "image": {
+              "type": "string",
+              "description": "Optional photo from the course (media/...): across the whole slide, under the colour."
             }
           },
           "required": [
@@ -1866,6 +1888,62 @@
             "type",
             "title",
             "messages"
+          ]
+        },
+        {
+          "description": "Tiles to click (stages of a journey, areas, options, tabs of a case): each tile shows its own detail in the panel under the tiles. Use it when the original lists 2 to 8 items that each have their own explanation.",
+          "properties": {
+            "type": {
+              "const": "explore"
+            },
+            "title": {
+              "type": "string"
+            },
+            "kicker": {
+              "type": "string"
+            },
+            "hint": {
+              "type": "string",
+              "description": "Short instruction, e.g. \"Click each stage\"."
+            },
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "description": "Tile text, 1 to 3 words."
+                  },
+                  "icon": {
+                    "type": "string",
+                    "maxLength": 3,
+                    "description": "An emoji or a letter on the tile (default: its number)."
+                  },
+                  "heading": {
+                    "type": "string",
+                    "description": "Panel heading (default: the label)."
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "points": {
+                    "$ref": "#/$defs/texts",
+                    "maxItems": 5
+                  }
+                },
+                "required": [
+                  "label"
+                ]
+              }
+            }
+          },
+          "required": [
+            "type",
+            "title",
+            "items"
           ]
         },
         {

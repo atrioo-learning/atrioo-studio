@@ -6,6 +6,7 @@ usage: python3 review_course.py <course>
 Prints what to fix, slide by slide, and exits with 1 while something must be fixed:
 - too many text slides (bullets, image-text, columns, table, quote): at most 40% of the content slides;
 - three or more text slides in a row with nothing for the group to do;
+- the same activity type three times in a row (four for quiz), or one type for more than 20% of the activities;
 - a stretch of 5 content slides without any activity;
 - learning goals with a single line, empty sections, "Slide N" titles;
 - text too long for its box (it would shrink to an unreadable size): bullets, model parts,
@@ -22,6 +23,8 @@ TEXT = {'bullets', 'image-text', 'columns', 'table', 'quote'}
 FRAME = {'cover', 'section', 'closing', 'objectives', 'video'}
 VISUAL = {'model', 'compare', 'conversation', 'role-play'}
 MAX_TEXT_SHARE = 0.40
+MAX_TYPE_SHARE = 0.20      # one activity type, of the activities (models and comparisons apart)
+SERIES = {'quiz': 4}        # how many in a row are fine: a short series of quiz questions, otherwise 2
 
 
 def plain(x):
@@ -135,6 +138,24 @@ def review(course):
             h = hint(s)
             if h:
                 should.append(f'{i} ({t}, "{plain(s.get("title"))[:50]}"): looks like {h}.')
+    # variety: the same activity again and again tires the group
+    acts = [(i, s.get('type')) for i, s in content if s.get('type') not in TEXT | {'model', 'compare'}]
+    k = 0
+    while k < len(slides):
+        t, j = slides[k].get('type'), k
+        while j + 1 < len(slides) and slides[j + 1].get('type') == t:
+            j += 1
+        if t not in TEXT | FRAME and j - k + 1 > SERIES.get(t, 2):
+            must.append(f'{k + 1}–{j + 1}: {j - k + 1} {t} slides in a row. Change some to another type that fits.')
+        k = j + 1
+    if len(acts) >= 8:
+        count = {}
+        for _, t in acts:
+            count[t] = count.get(t, 0) + 1
+        for t, n in sorted(count.items(), key=lambda x: -x[1]):
+            if n / len(acts) > MAX_TYPE_SHARE and n > 2:
+                must.append(f'{n} of {len(acts)} activities are {t} ({n / len(acts):.0%}); at most {MAX_TYPE_SHARE:.0%}. '
+                            'Look in the table of the skill for more specific types (stats, estimate, chain, iceberg, reframe, sort-circles...).')
     used = {s.get('type') for s in slides}
     if not used & VISUAL and len(content) >= 8:
         should.append('No visual type at all (model, compare, conversation, role-play): models, comparisons, dialogues and role plays in the original should use them.')

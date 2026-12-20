@@ -44,6 +44,7 @@ REQUIRED = {
     'compare': ['title', 'left', 'right', 'rows'],
     'role-play': ['title', 'roles'],
     'conversation': ['title', 'messages'],
+    'explore': ['title', 'items'],
     'quote': ['text'],
     'table': ['title', 'header', 'rows'],
     'video': ['url'],
