@@ -45,7 +45,28 @@ Check `theme` before you go on:
 
 The font is used when the computer showing the presentation has it installed. Otherwise Lato is used, which is embedded; the presentation never downloads fonts.
 
-## 2. Turn static slides into dynamic ones
+## 2. Look at the original
+
+The converter only reads text and pictures. Diagrams, icons, coloured boxes and layout carry meaning it cannot see, so look at the slides before you design:
+
+```bash
+python3 <skill>/tools/render_original.py "<file>" "<work>/original"
+```
+
+It uses LibreOffice, or on macOS PowerPoint, Keynote, Word or Pages (the app opens for a moment; tell the user), and writes `slide-NN.png` plus contact sheets `sheet-N.png` with 12 numbered slides each. Read every contact sheet, and open single slides where the detail matters. If it cannot render, design from the text and the pictures in `course/media/`, and say so in your summary.
+
+While you look, note:
+- slides whose content is a picture or a diagram (a model, a process, icons with labels): the converter left them empty or as plain text;
+- slides the conversion got wrong: empty sections ("Slide 13"), a "Thank you" kept as bullets, learning goals shown as one big section;
+- **several sessions in one file** (a cover, "Unit 2", a new set of goals, "Questions" and "Thank you" again). Then ask the user whether they want one presentation per session or one presentation for everything, before you design. One per session is usually better. Make a course for each session with:
+
+  ```bash
+  python3 <skill>/tools/split_course.py "<work>/course" <first> <last> "<work>/unit-1/course" --id <id>-unit-1 --title "<title>: Unit 1"
+  ```
+
+  Then redesign and build each one in its own folder.
+
+## 3. Redesign it as a live session
 
 Generate the design instructions:
 
@@ -53,14 +74,46 @@ Generate the design instructions:
 python3 <skill>/html-deck/converter/ai_enhance.py "<work>/course" --prompt-only
 ```
 
-Read **all** of `<work>/course/ai-prompt.md`. It holds the teaching rules, the JSON schema with every slide type, the conversion report (with the activity candidates) and the current `course.json`. **Act as the instructional designer** following those rules and write your answer to `<work>/course/ai-answer.md`, in the format it asks for (a ```json block with `keep` / `set` / new slides).
+Read **all** of `<work>/course/ai-prompt.md`. It holds the teaching rules, the JSON schema with every slide type, the conversion report and the current `course.json`. **Act as the instructional designer.** Follow its rules, except the ones this skill changes below, and write your answer to `<work>/course/ai-answer.md` in the format it asks for (a ```json block with `keep` / `set` / new slides).
 
-Extra guidelines:
+**This skill changes three rules of `ai-prompt.md`:**
+- You do **not** have to keep every slide. Drop slides that add nothing (empty dividers, repeated logos), merge thin slides that belong together, split slides that are too dense. Keep the order of the slides you keep (`keep` numbers must go up).
+- There is **no limit** of one activity per 3 slides. Aim for interaction at least every 2 or 3 slides, as long as each activity serves the content.
+- "Do not force an activity" still holds, but a slide that asks the group to do something (Discuss, Reflect, Share, Match, Apply, a question to the room) **is** an activity: turn it into the matching interactive type instead of leaving it as text.
+
+The one limit of `--apply`: every picture in `course.json` (the `image` of a slide) must still be used once. If you drop or merge an image slide, put its picture on another slide.
+
+**Rebuild what the conversion lost**, using what you saw:
+- an empty or wrong slide becomes what the original shows: "Questions?" → `section`, "Thank you" → `closing`, "In this class, you will" → `objectives`;
+- a diagram becomes a real slide type: a model with 2 to 4 parts → `flip-cards` or `columns`, 5 or more parts → `columns` plus `flip-cards`, or one slide per part; a 2×2 model → `quadrants`; a process → `chain` (4 stages) or `columns`; boxes with scenarios → `flip-cards` or `columns`;
+- text that was a list in the original but came out as paragraphs becomes `bullets`.
+
+Every new slide needs a short `label` (the name in the slide list), as well as its `type`.
+
+**Choose rich types for the activities**:
+
+| The original has | Use |
+|---|---|
+| a written dialogue or a chat | `chat-scenario` (with reactions) |
+| "Discuss what went wrong" | `chat-scenario`, `flip-cards` or `open-question` |
+| a question with one right answer, a "match these" task | `quiz` (one per question) |
+| "how well do you...", self assessment | `scale` |
+| "in one word", "what comes to mind" | `word-cloud` |
+| "share your experience", reflection questions | `open-question` |
+| situations to classify | `sort-circles` or `quadrants` |
+| weak sentences or feedback to improve | `rewrite` |
+| one message said in different ways | `style-switch` |
+| a decision with consequences | `branching` or `flip-cards` |
+| role play instructions | `columns` (Role A / Role B / Scenario) with clear steps in the notes |
+| commitments, next steps, action planning | `action-plan` |
+| a famous line | `quote` |
+
+Also:
 - Add `objectives` after the cover and `closing` at the end if they are missing.
-- Turn content into activities where it fits: questions → `quiz` / `poll` / `flip-cards`; ratings → `scale`; "in one word" → `word-cloud`; reflection → `open-question`; sorting → `sort-circles` / `quadrants`; sentences to improve → `rewrite`; commitments → `action-plan`. At most one new activity for every 3 slides.
 - `flip-cards` works best with 2 or 4 cards.
 - Every live activity needs a unique `pollId` and a `chatHint` ("Type A, B or C in the chat").
-- **Do not make up data**, figures, studies or quotes.
+- Use the original speaker notes: they say what the trainer does. Turn them into the notes of each slide.
+- **Do not make up data**, figures, studies or quotes. Options, scenarios and consequences come from the original or from common sense.
 - Write in the language of the course.
 
 Apply the answer, which also validates it:
@@ -71,9 +124,9 @@ python3 <skill>/html-deck/converter/ai_enhance.py "<work>/course" --apply "<work
 
 If there are validation errors, fix `ai-answer.md` and apply it again. For later small changes you can edit `course.json` directly and validate it with `python3 <skill>/html-deck/build/validate.py "<work>/course/course.json"`.
 
-If the user asks for a faithful conversion with no activities, skip this step.
+If the user asks for a faithful conversion with no activities, skip the redesign but still fix what the conversion lost.
 
-## 3. Build
+## 4. Build
 
 ```bash
 python3 <skill>/html-deck/build/build.py "<work>/course" --out "<work>"
@@ -83,8 +136,9 @@ Optional: `--scorm` also creates a SCORM 1.2 package to upload to an LMS.
 
 **Pre and post test** (optional, when the user asks for it): run `python3 <skill>/html-deck/converter/assessment.py "<work>/course" --prompt-only`, write the answer as the generated file says, apply it with `--apply` and build again.
 
-## 4. Review and deliver
+## 5. Review and deliver
 
 - If you have a browser or a preview, open `deck.html` (from a local `127.0.0.1` server if local files cannot be inspected) and step through the slides with `window.deck.go(n)`. Check that the text fits and that the activities respond.
 - Give the paths of `deck.html` and `deck-learner.html` and explain the controls: **← →** navigate · **N** notes · **P** presenter view · **F** full screen · **L** language · **A** accessible mode · **R** reading mode.
-- Sum up what you did: the number of slides, which activities you added and on which slides. Talk to the user in their own language.
+- Compare a few slides with the pictures in `<work>/original/`: the deck should carry the same content, with more interaction.
+- Sum up what you did: the number of slides, which activities you added and on which slides, and what you dropped or merged. Talk to the user in their own language.
