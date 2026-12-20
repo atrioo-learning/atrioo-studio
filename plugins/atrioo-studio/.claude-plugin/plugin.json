@@ -3,10 +3,10 @@
   "version": "2.1.0",
   "description": "Convierte PPT, PPTX, PDF, Word y texto en presentaciones de formación HTML interactivas: animaciones, votaciones, quiz, nube de palabras, tarjetas, notas del formador y versión del alumno.",
   "author": {
-    "name": "mmartincebrian"
+    "name": "atrioo"
   },
-  "homepage": "https://github.com/mmartincebrian/atrioo-studio",
-  "repository": "https://github.com/mmartincebrian/atrioo-studio",
+  "homepage": "https://github.com/atrioo-learning/atrioo-studio",
+  "repository": "https://github.com/atrioo-learning/atrioo-studio",
   "license": "MIT",
   "keywords": [
     "atrioo",
