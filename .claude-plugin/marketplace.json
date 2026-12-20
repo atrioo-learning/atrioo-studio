@@ -4,25 +4,25 @@
     "name": "atrioo"
   },
   "metadata": {
-    "description": "atrioo Studio: presentaciones de formación HTML interactivas.",
-    "version": "2.2.1"
+    "description": "atrioo Studio: interactive HTML training presentations.",
+    "version": "2.3.0"
   },
   "plugins": [
     {
       "name": "atrioo-studio",
       "source": "./plugins/atrioo-studio",
-      "description": "Convierte PPT, PPTX, PDF, Word y texto en presentaciones de formación HTML interactivas: animaciones, votaciones, quiz, nube de palabras, tarjetas, notas del formador y versión del alumno.",
-      "version": "2.2.1",
+      "description": "Turns PPT, PPTX, PDF, Word and text files into interactive HTML training presentations: animations, polls, quizzes, word clouds, flip cards, trainer notes and a learner version.",
+      "version": "2.3.0",
       "category": "productivity",
       "keywords": [
         "atrioo",
-        "presentaciones",
-        "formacion",
+        "presentations",
+        "training",
         "html",
         "pptx",
         "pdf",
         "word",
-        "conversor"
+        "converter"
       ]
     }
   ]

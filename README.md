@@ -1,77 +1,77 @@
 # atrioo Studio
 
-Plugin para **Claude Code** que convierte material de formación estático en **presentaciones HTML interactivas** para formación en directo.
+A **Claude Code** plugin that turns static training material into **interactive HTML presentations** for live training.
 
-Entrada: **PowerPoint (.pptx, .ppt) · PDF · Word (.docx, .doc) · Texto (.txt, .md)**
+Input: **PowerPoint (.pptx, .ppt) · PDF · Word (.docx, .doc) · Text (.txt, .md)**
 
-Ejemplo del resultado: [`examples/ejemplo-curso-interactivo.html`](examples/ejemplo-curso-interactivo.html) (descárgalo y ábrelo en el navegador).
+Sample output: [`examples/interactive-course-example.html`](examples/interactive-course-example.html) (download it and open it in your browser).
 
-## Qué hace
+## What it does
 
-Claude convierte el original y lo rediseña como sesión de formación:
+Claude converts the original and redesigns it as a training session:
 
-- **Animaciones** de entrada en cada diapositiva
-- **Actividades en directo**: votación, quiz, escala, nube de palabras, pregunta abierta. El formador añade las respuestas del chat de la reunión, sin servidor.
-- **Actividades de clic**: tarjetas que se giran, frases que se reescriben, arrastrar y clasificar, cuadrantes, escenarios con ramas, plan de acción
-- Objetivos, ideas clave y notas del formador con tiempos
-- **Respeta el aspecto de cada original**: colores, letra y logo del PowerPoint, Word o PDF, también los aplicados a mano. El estilo atrioo solo se usa si el archivo no tiene ninguno (texto o PDF sin color)
-- **Dos archivos**: `deck.html` para el formador (notas y vista de moderador) y `deck-learner.html` para el alumno
-- Paquete **SCORM 1.2** opcional para subirlo a un LMS
-- Un único archivo HTML por versión: funciona sin conexión y no carga nada externo
+- **Entrance animations** on every slide
+- **Live activities**: poll, quiz, rating scale, word cloud, open question. The trainer adds the answers from the meeting chat, with no server.
+- **Click activities**: flip cards, sentence rewrites, drag and sort, quadrants, branching scenarios, action plan
+- Objectives, key ideas and timed trainer notes
+- **Keeps the look of each original**: colours, font, logo and cover photo from the PowerPoint, Word file or PDF, including colours applied by hand. The atrioo style is only used when the file has no look of its own (plain text or a PDF without colour).
+- **Two files**: `deck.html` for the trainer (notes and presenter view) and `deck-learner.html` for learners
+- Optional **SCORM 1.2** package to upload to an LMS
+- One single HTML file per version: it works offline and loads nothing from outside
 
-| Tecla | Acción |
+| Key | Action |
 |---|---|
-| ← → | Navegar |
-| N | Notas del formador |
-| P | Vista de moderador |
-| F | Pantalla completa |
-| L | Idioma |
-| A | Modo accesible |
-| R | Modo lectura |
+| ← → | Navigate |
+| N | Trainer notes |
+| P | Presenter view |
+| F | Full screen |
+| L | Language |
+| A | Accessible mode |
+| R | Reading mode |
 
-## Instalación
+## Installation
 
-En Claude Code:
+In Claude Code:
 
 ```
 /plugin marketplace add atrioo-learning/atrioo-studio
 /plugin install atrioo-studio@atrioo-studio
 ```
 
-Requisitos: **Python 3.9 o superior**. No necesita librerías externas.
-Para **.ppt y .doc** hace falta [LibreOffice](https://www.libreoffice.org). Otra opción es guardar el archivo como .pptx o .docx.
+Requirements: **Python 3.9 or later**. No external libraries.
+**.ppt and .doc** files need [LibreOffice](https://www.libreoffice.org). You can also save the file as .pptx or .docx instead.
 
-## Uso
+## Usage
 
-Pídeselo a Claude con tus palabras:
+Ask Claude in your own words:
 
-> Convierte `curso-seguridad.pptx` en una presentación HTML interactiva
+> Turn `safety-course.pptx` into an interactive HTML presentation
 
-> Pasa este PDF a diapositivas dinámicas con votaciones y un quiz final
+> Make this PDF into dynamic slides with polls and a final quiz
 
-> Convierte el Word a HTML tal cual, sin añadir actividades
+> Convert the Word file to HTML as it is, with no added activities
 
-También puedes invocar la skill directamente con `/atrioo-studio:convertir-a-html`.
+You can also call the skill directly with `/atrioo-studio:html-presentation-creator`.
 
-## Cómo funciona
+## How it works
 
 ```
-original ──conversor──▶ course.json ──Claude añade actividades──▶ course.json ──build──▶ deck.html + deck-learner.html
+original ──converter──▶ course.json ──Claude adds activities──▶ course.json ──build──▶ deck.html + deck-learner.html
 ```
 
-El motor **html-deck** está en `plugins/atrioo-studio/skills/convertir-a-html/html-deck/`:
+The **html-deck** engine lives in `plugins/atrioo-studio/skills/html-presentation-creator/html-deck/`:
 
-| Carpeta | Función |
+| Folder | Purpose |
 |---|---|
-| `converter/` | PPTX, Word, PDF y texto → `course.json` |
-| `schema/` | Contrato de `course.json`: todos los tipos de diapositiva |
-| `build/` | Valida y compila el HTML (también SCORM) |
-| `engine/` | Plantilla, estilos, animaciones y lógica de las actividades |
+| `converter/` | PPTX, Word, PDF and text → `course.json` |
+| `schema/` | The `course.json` contract: every slide type |
+| `build/` | Validates and builds the HTML (and SCORM) |
+| `engine/` | Template, styles, animations and activity logic |
 
-Para actualizar el motor desde su repositorio: `tools/sync-engine.sh /ruta/a/html-deck`
+To update the engine from its own repository: `tools/sync-engine.sh /path/to/html-deck`
 
-## Licencias
+## Licences
 
-- Plugin y motor html-deck: [MIT](LICENSE)
-- Fuente Lato: SIL Open Font License (`engine/fonts/lato/OFL.txt`)
+- Plugin and html-deck engine: [MIT](LICENSE)
+- Lato font: SIL Open Font License (`engine/fonts/lato/OFL.txt`)
 - qrcode-generator 1.4.4: MIT (`engine/vendor/qrcode.js`)
