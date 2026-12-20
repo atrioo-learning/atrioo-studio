@@ -1,0 +1,81 @@
+/* ================= LIVE QUESTIONS: poll · quiz · scale · word-cloud · open-question ================= */
+.pq{position:absolute;left:64px;right:64px;top:118px;font-size:30px;font-weight:700;line-height:1.25;color:var(--ink)}
+.phint{position:absolute;left:64px;bottom:38px;max-width:640px}
+.pfoot{position:absolute;right:150px;bottom:34px;display:flex;align-items:center;gap:14px;font-size:18px;color:var(--ink-2)}
+.pfoot .ptot b{font-size:26px;color:var(--blue);font-weight:900}
+.pfoot button{padding:8px 16px;border-radius:999px;background:var(--sky);color:var(--blue);font-weight:700;font-size:16px}
+.pfoot button:hover{background:#E0E7FF}
+.pfoot .preset{background:none;border:2px solid var(--line);color:var(--ink-2)}
+.pfoot .ptimer.run{background:var(--yellow);color:#3B2600}
+.pfoot .ptimer.done{background:var(--bad);color:#fff}
+.pfoot .pmean b{font-size:26px;color:var(--blue);font-weight:900}
+.pfoot .pright{font-weight:700;color:var(--good)}
+
+/* options with bars (poll, quiz) */
+.popts{position:absolute;left:64px;right:64px;top:205px;bottom:110px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.popt{display:grid;grid-template-columns:48px minmax(0,40%) 1fr 104px;align-items:center;gap:16px;width:100%;min-height:58px;max-height:92px;flex:1 1 0;padding:8px 18px 8px 10px;border-radius:14px;background:var(--sky);text-align:left;font-size:22px;line-height:1.2;transition:background .2s,opacity .3s}
+.popt:hover{background:#E0E7FF}
+.popt .lt{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-weight:900;font-size:18px}
+.popt .track{height:16px;border-radius:8px;background:#fff;overflow:hidden}
+.popt .fill{display:block;height:100%;width:var(--p,0%);border-radius:8px;background:var(--cyan);transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.popt .ct{display:flex;align-items:baseline;justify-content:flex-end;gap:8px}
+.popt .ct b{font-size:26px;font-weight:900;color:var(--blue)}
+.popt .ct small{font-size:16px;color:var(--ink-2);min-width:42px;text-align:right}
+.popt.top .fill{background:var(--blue)}
+.popt.pick{outline:3px solid var(--cyan);outline-offset:2px}
+.s-mcq.revealed .popt{opacity:.5}
+.s-mcq.revealed .popt.ok{opacity:1;background:#DCF3E6;outline:3px solid var(--good);outline-offset:2px}
+.s-mcq.revealed .popt.ok .lt{background:var(--good)}
+.s-mcq.revealed .popt.ok .fill{background:var(--good)}
+
+/* scale */
+.scale{position:absolute;left:64px;right:64px;top:205px;bottom:150px;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:12px}
+.sv{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;border-radius:14px;padding:8px 4px;transition:background .2s}
+.sv:hover{background:var(--sky)}
+.sv .col{flex:1;width:min(64px,80%);border-radius:10px;background:var(--sky);display:flex;align-items:flex-end;overflow:hidden}
+.sv .fill{display:block;width:100%;height:var(--p,0%);background:var(--cyan);border-radius:10px 10px 0 0;transition:height .6s cubic-bezier(.2,.7,.2,1)}
+.sv.top .fill{background:var(--blue)}
+.sv .ct{font-size:20px;color:var(--blue);font-weight:900}
+.sv .v{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-weight:900;font-size:19px}
+.sv.pick .v{outline:3px solid var(--cyan);outline-offset:3px}
+.sends{position:absolute;left:64px;right:64px;bottom:108px;display:flex;justify-content:space-between;font-size:18px;color:var(--ink-2);font-weight:700}
+
+/* word cloud */
+.cloud{position:absolute;left:64px;right:64px;top:200px;bottom:170px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:6px 24px;overflow:hidden}
+.cloud .wd{font-size:calc(20px + var(--w,0) * 46px);font-weight:900;line-height:1.05;color:var(--blue);padding:0 4px;border-radius:8px;animation:pin .4s ease both}
+.cloud .wd:nth-child(3n+2){color:var(--cyan)}
+.cloud .wd:nth-child(3n){color:#B45309}
+.cloud .wd:hover{background:var(--sky)}
+@keyframes pin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+
+/* open answers */
+.wall{position:absolute;left:64px;right:64px;top:200px;bottom:170px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:min-content;gap:12px;overflow:hidden;align-content:start}
+.wall .ans{padding:14px 16px;border-radius:12px;background:var(--sky);font-size:18px;line-height:1.3;text-align:left;border-left:5px solid var(--cyan);animation:pin .4s ease both;overflow-wrap:anywhere}
+.wall .ans:hover{background:#E0E7FF}
+
+/* trainer entry (answers read from the chat) */
+.padd{position:absolute;left:64px;bottom:96px;display:flex;gap:10px;width:600px}
+.padd input{flex:1;font:inherit;font-size:18px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;color:var(--ink)}
+.padd input:focus{outline:3px solid var(--cyan);outline-offset:1px;border-color:var(--cyan)}
+.padd button{padding:10px 18px;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;font-size:17px}
+
+/* learner version: no counts, no trainer controls; options can be picked to self-check */
+html.learner .pfoot,html.learner .padd,html.learner .phint{display:none}
+html.learner .popt .track,html.learner .popt .ct,html.learner .sv .col,html.learner .sv .ct{visibility:hidden}
+/* live voting inside Teams Presenter (?host): open/close button, vote link, server results */
+.plive{border:2px solid var(--blue);background:#fff;color:var(--blue);border-radius:999px;padding:7px 14px;font-weight:800;font-size:15px;cursor:pointer}
+.plive.on{background:var(--blue);color:#fff;animation:plv 1.6s ease-in-out infinite}
+@keyframes plv{50%{box-shadow:0 0 0 6px rgba(79,70,229,.18)}}
+@media (prefers-reduced-motion:reduce){.plive.on{animation:none}}
+.plink{position:absolute;left:64px;bottom:26px;display:flex;align-items:center;gap:12px;max-width:560px}
+.plink .pl-q{width:64px;height:64px;flex:none;background:#fff;padding:4px;border-radius:8px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.plink .pl-q svg{width:100%;height:100%;display:block}
+.plink .pl-t{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.plink .pl-c{font-size:22px;letter-spacing:2px;color:var(--blue)}
+.plink .pl-u{font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slide.haslink .phint{display:none}
+.slide.live .padd{display:none}
+.slide.live .popt,.slide.live .sv,.slide.live .wd,.slide.live .ans{cursor:default}
+/* vote.where = meeting: the chat hint becomes "vote in the meeting card"; a vote link (fallback) wins */
+.pwhere{position:absolute;left:64px;bottom:38px;max-width:640px}
+.slide.inmeeting .phint,.slide.haslink .pwhere{display:none}

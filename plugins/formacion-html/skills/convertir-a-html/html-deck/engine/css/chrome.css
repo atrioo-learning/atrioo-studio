@@ -1,0 +1,121 @@
+/* ---------- chrome (audience view) ---------- */
+#bar{position:fixed;left:0;right:0;bottom:0;height:3px;background:transparent;z-index:20}
+#bar i{display:block;height:100%;background:var(--cyan);width:0;transition:width .4s}
+#help{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--chrome);color:var(--chrome-ink);border:1px solid var(--chrome-line);border-radius:999px;padding:10px 18px;font-size:14px;display:flex;gap:16px;align-items:center;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.15);transition:opacity .6s;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden}
+#help kbd{font:700 12px Lato,sans-serif;border:1px solid var(--chrome-line);border-radius:5px;padding:2px 6px;margin-right:4px}
+#help.hide{opacity:0;pointer-events:none}
+#help button{color:var(--cyan);font-weight:700}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--chrome);color:var(--chrome-ink);border:1px solid var(--chrome-line);border-radius:12px;padding:12px 18px;font-size:14px;z-index:40;display:none;max-width:calc(100vw - 32px)}
+@media (max-width:700px){#help .k2{display:none}}
+
+/* notes drawer (rehearsal / single screen) */
+#drawer{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:var(--chrome);color:var(--chrome-ink);border-top:3px solid var(--yellow);padding:16px 22px 20px;font-size:18px;line-height:1.5;z-index:35;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.7,.2,1);box-shadow:0 -10px 30px rgba(0,0,0,.18)}
+#drawer.open{transform:none}
+#drawer .dh{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:12px;font-weight:900;letter-spacing:2px;text-transform:uppercase;opacity:.75;margin-bottom:8px}
+#drawer .dh button{font-size:13px;letter-spacing:0;text-transform:none;color:var(--cyan);font-weight:700}
+#drawer p{margin-bottom:8px} #drawer .cue{display:inline-block;background:var(--yellow);color:#1E2328;font-weight:900;font-size:12px;letter-spacing:1px;border-radius:6px;padding:2px 8px;margin-right:6px}
+#drawer .time{float:right;font-size:13px;opacity:.7}
+#drawer .warn{font-size:13px;color:var(--bad);font-weight:700;letter-spacing:0;text-transform:none;opacity:1}
+#notesBtn{position:fixed;right:16px;bottom:16px;z-index:36;background:var(--chrome);color:var(--chrome-ink);border:1px solid var(--chrome-line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.12);opacity:0;transition:opacity .3s}
+#notesBtn:hover,#notesBtn:focus,body:hover #notesBtn{opacity:1}
+#drawer.open ~ #notesBtn,#drawer.open + #notesBtn{opacity:0}
+html.embed #drawer,html.embed #notesBtn,html.presenter #drawer,html.presenter #notesBtn{display:none}
+@media print{#drawer,#notesBtn{display:none!important}}
+
+/* embed mode (previews inside presenter) */
+html.embed #help,html.embed #bar{display:none}
+html.embed .slide.active{animation:none}
+html.embed *, html.embed *::before{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}
+html.embed .deck{pointer-events:none}
+html.embed.live .deck{pointer-events:auto}
+html.embed, html.embed body{background:#fff}
+
+/* ---------- presenter view ---------- */
+#presenter{display:none;position:fixed;inset:0;background:var(--letterbox);color:var(--chrome-ink);font-family:Lato,sans-serif;padding:16px;gap:16px;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+html.presenter #stage,html.presenter #help,html.presenter #bar{display:none}
+html.presenter #presenter{display:grid}
+html.presenter, html.presenter body{overflow:auto}
+.p-top{grid-column:1 / -1;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.p-top .clock{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}
+.p-top .elapsed.stopped{opacity:.45} .p-top .elapsed{font-size:30px;font-weight:900;color:var(--cyan);font-variant-numeric:tabular-nums}
+.p-top .meta{font-size:14px;opacity:.7}
+.p-top .sp{flex:1}
+.p-btn{background:var(--chrome);border:1px solid var(--chrome-line);border-radius:10px;padding:10px 16px;font-weight:700;color:var(--chrome-ink)}
+.p-btn.primary{background:var(--cyan);border-color:var(--cyan);color:#fff}
+.p-cur,.p-side{min-height:0;display:flex;flex-direction:column;gap:10px}
+.p-label{font-size:12px;font-weight:900;letter-spacing:2px;opacity:.6;text-transform:uppercase;display:flex;justify-content:space-between}
+.p-frame{position:relative;width:100%;aspect-ratio:16/9;background:#fff;border-radius:10px;overflow:hidden;border:1px solid var(--chrome-line)}
+.p-frame iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0}
+.p-next .p-frame{opacity:.9}
+.p-notes{flex:1;min-height:160px;background:var(--chrome);border:1px solid var(--chrome-line);border-radius:12px;padding:18px 20px;overflow:auto;font-size:20px;line-height:1.5}
+.p-notes p{margin-bottom:10px}
+.p-notes ul{margin:0 0 10px 22px}
+.p-notes .cue{display:inline-block;background:var(--yellow);color:#1E2328;font-weight:900;font-size:13px;letter-spacing:1px;border-radius:6px;padding:2px 8px;margin-right:6px}
+.p-notes .time{float:right;font-size:14px;opacity:.7}
+.p-steps{display:flex;gap:6px;align-items:center}
+.p-steps i{width:10px;height:10px;border-radius:50%;background:var(--chrome-line)}
+.p-steps i.on{background:var(--cyan)}
+.p-foot{grid-column:1 / -1;font-size:13px;opacity:.6}
+.p-status{font-size:13px;padding:6px 10px;border-radius:999px;background:var(--chrome);border:1px solid var(--chrome-line)}
+.p-status.ok::before{content:"● ";color:#2BB673}
+.p-status.off::before{content:"● ";color:#C2483B}
+/* compact presenter: fits half a screen next to the Teams meeting window */
+html.compact #presenter{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:10px;padding:10px}
+html.compact .p-side{display:contents}
+html.compact #fNext,html.compact .p-foot,html.compact .notes-lbl,html.compact .meta,html.compact #pReset .full{display:none}
+html.compact .p-top{gap:8px}
+html.compact .p-top .clock,html.compact .p-top .elapsed{font-size:20px}
+html.compact .p-btn{padding:8px 12px}
+html.compact #pNext{padding:10px 22px;font-size:17px}
+html.compact .p-status{font-size:12px;padding:4px 8px}
+html.compact .p-nextline{order:3}
+html.compact .p-notes{min-height:0}
+.p-tools{display:flex;gap:6px;align-items:center}
+.p-tools .p-btn{padding:6px 10px;font-size:13px}
+#pNotes{font-size:var(--nfs,20px)}
+
+/* ---------- print / PDF ---------- */
+@page{size:1280px 720px;margin:0}
+@media print{html.print-plan{} }
+@media print{
+  html,body{overflow:visible;background:#fff;height:auto}
+  #stage{position:static;display:block}
+  .deck{transform:none!important;width:1280px;height:auto;position:relative;left:auto;top:auto}
+  .slide{display:block!important;position:relative;width:1280px;height:720px;page-break-after:always;break-after:page;animation:none!important}
+  .step{opacity:1!important;transform:none!important}
+  .s-chat .reply-wrap .them{display:block!important}.s-chat .reply-wrap .typing{display:none}
+  .s-ice .below{opacity:1!important}
+    *{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}
+  #help,#bar,#toast,#presenter,#lpanel{display:none!important}
+  html.learner #stage{bottom:0}
+  html.print-plan #stage{display:none!important}
+  html.print-plan #planSheet{display:block!important;font-family:Lato,Arial,sans-serif;color:#1E2328;padding:40px 56px}
+  #planSheet h1{font-size:30px;color:#0A78B4;margin-bottom:4px}
+  #planSheet .ps-sub{font-size:14px;color:#4A5560;margin-bottom:26px}
+  #planSheet .ps-row{border-left:4px solid #F5C200;padding:6px 0 6px 16px;margin-bottom:18px;break-inside:avoid}
+  #planSheet h3{font-size:15px;color:#0A78B4;margin-bottom:6px}
+  #planSheet .ps-row p{font-size:16px;line-height:1.5;white-space:pre-wrap}
+  #planSheet .ps-foot{margin-top:30px;font-size:12px;color:#4A5560}
+}
+/* host mode (inside Teams Presenter): the host shows notes and presenter view; nothing private on the shared window */
+html.host #help,html.host #notesBtn,html.host #drawer,html.host #openP{display:none!important}
+/* ?host&view (attendee on the Teams stage): no trainer controls, no input; results, totals and a running timer stay */
+html.view .deck{pointer-events:none}
+html.view .plive,html.view .preset,html.view .preveal,html.view .padd,html.view .ptimer:not(.run){display:none!important}
+html.view .popt,html.view .sv,html.view .wd,html.view .ans{cursor:default}
+/* link and video viewer (deck.js, "links and videos"): above the slide, below nothing */
+#mediaOv{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;background:rgba(15,18,24,.92);padding:16px 20px 12px}
+#mediaOv[hidden]{display:none}
+#mediaOv .mo-bar{display:flex;align-items:center;gap:12px;color:#fff;margin-bottom:10px}
+#mediaOv .mo-title{flex:1;min-width:0;font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mediaOv .mo-ext,#mediaOv .mo-close{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;text-decoration:none;cursor:pointer}
+#mediaOv .mo-close{background:#fff;color:var(--ink)}
+#mediaOv .mo-ext:focus-visible,#mediaOv .mo-close:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+#mediaOv .mo-frame{flex:1;min-height:0;background:#000;border-radius:10px;overflow:hidden}
+#mediaOv iframe{width:100%;height:100%;border:0;display:block}
+#mediaOv iframe.web{background:#fff}
+#mediaOv .mo-hint{color:rgba(255,255,255,.75);font-size:13px;margin:8px 0 0}
+#mediaOv .mo-msg{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:40px;text-align:center;color:#fff}
+#mediaOv .mo-msg p{font-size:22px;max-width:720px;line-height:1.4;margin:0}
+#mediaOv .mo-go{font-size:18px;font-weight:700;padding:12px 22px;border-radius:10px;background:#fff;color:var(--ink);text-decoration:none}
+#mediaOv .mo-go:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}

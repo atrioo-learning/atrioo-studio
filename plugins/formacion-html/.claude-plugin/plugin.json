@@ -1,0 +1,20 @@
+{
+  "name": "formacion-html",
+  "version": "2.0.0",
+  "description": "Convierte PPT, PPTX, PDF, Word y texto en presentaciones de formación HTML interactivas: animaciones, votaciones, quiz, nube de palabras, tarjetas, notas del formador y versión del alumno.",
+  "author": {
+    "name": "mmartincebrian"
+  },
+  "homepage": "https://github.com/mmartincebrian/formacion-html",
+  "repository": "https://github.com/mmartincebrian/formacion-html",
+  "license": "MIT",
+  "keywords": [
+    "presentaciones",
+    "formacion",
+    "html",
+    "pptx",
+    "pdf",
+    "word",
+    "conversor"
+  ]
+}

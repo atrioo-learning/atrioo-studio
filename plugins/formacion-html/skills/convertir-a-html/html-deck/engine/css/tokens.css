@@ -1,0 +1,45 @@
+:root{
+  --font:Lato,"Segoe UI",Arial,sans-serif;
+  --blue:#3730A3; --cyan:#4F46E5; --yellow:#F59E0B; --ink:#1E2328; --ink-2:#4A5560;
+  --sky:#EEF2FF; --grey:#EFEFEF; --line:#D6DCE1;
+  --d-self:#DCE6C6; --d-social:#FBE7A6; --d-man:#C7E6FA; --d-rel:#C3E2D0;
+  --good:#1E8A5A; --bad:#C2483B; --warn:#B77A00;
+  --letterbox:#E9EDF0; --chrome:#ffffff; --chrome-ink:#1E2328; --chrome-line:#D6DCE1;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --letterbox:#0E141A; --chrome:#161E26; --chrome-ink:#E7ECF0; --chrome-line:#2A3642; }
+}
+:root[data-theme="dark"]{ --letterbox:#0E141A; --chrome:#161E26; --chrome-ink:#E7ECF0; --chrome-line:#2A3642; }
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--letterbox);overflow:hidden;font-family:var(--font);color:var(--ink)}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+
+/* ---------- deck & scaling ---------- */
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+.deck{width:1280px;height:720px;position:absolute;left:50%;top:50%;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;background:#fff;overflow:hidden;display:none;border-radius:2px}
+.slide.active{display:block;animation:slideIn .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes slideIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+
+/* steps (fragments) */
+.step{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
+.step.on{opacity:1;transform:none}
+
+/* common pieces */
+.logo{position:absolute;top:26px;right:34px;font-weight:700;font-size:30px;letter-spacing:-.5px;color:var(--cyan);z-index:5;line-height:1}
+.logo .i{position:relative;display:inline-block}
+.logo .i b{position:absolute;left:50%;top:1px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--yellow)}
+.logo.left{left:40px;right:auto}
+.title{position:absolute;left:64px;top:34px;font-size:44px;font-weight:400;color:var(--blue);letter-spacing:-.3px;line-height:1.12;max-width:900px}
+.kicker{display:block;font-size:24px;color:var(--ink);margin-top:6px}
+.cite{font-size:13px;font-style:italic;color:var(--ink-2)}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--sky);color:var(--blue);font-weight:700;font-size:15px}
+.photo{object-fit:cover;display:block}
+
+/* enter animations (run each time a slide becomes active) */
+.active .rise{animation:rise .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0) * 1ms)}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.active .pop{animation:pop .6s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--d,0) * 1ms)}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+

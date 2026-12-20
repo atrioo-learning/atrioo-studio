@@ -1,0 +1,48 @@
+/* ---------- language & accessibility toggles ---------- */
+.lang-btn,.a11y-btn{font-weight:900;color:var(--cyan)}
+
+/* ---------- learner (self-study) version ---------- */
+#lpanel{display:none}
+html.learner #stage{bottom:150px}
+html.learner #help,html.learner #notesBtn,html.learner #drawer,html.learner #bar{display:none!important}
+html.learner #lpanel{display:grid;position:fixed;left:0;right:0;bottom:0;height:150px;background:var(--chrome);color:var(--chrome-ink);border-top:3px solid var(--cyan);grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:14px 22px;z-index:30}
+#lpanel .lnav{display:flex;gap:8px;align-items:center}
+#lpanel .lnav button{width:48px;height:48px;border-radius:50%;border:2px solid var(--chrome-line);font-size:22px;font-weight:900}
+#lpanel .lnav button.primary{background:var(--cyan);border-color:var(--cyan);color:#fff}
+#lpanel .lcount{font-size:14px;opacity:.7;min-width:64px;text-align:center}
+#lpanel .lexp{font-size:17px;line-height:1.5;overflow:auto;max-height:122px}
+#lpanel .lexp .lt{display:block;font-size:12px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);margin-bottom:4px}
+#lpanel .ltools{display:flex;gap:8px;flex-direction:column}
+#lpanel .ltools button{border:1px solid var(--chrome-line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+#lpanel .badge{font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase;opacity:.6;text-align:center}
+@media (max-width:700px){html.learner #lpanel{grid-template-columns:1fr;height:auto;max-height:45vh}html.learner #stage{bottom:45vh}}
+
+/* ---------- accessible mode: higher contrast, larger small text, no motion ---------- */
+html.a11y{--ink-2:#1E2328;--line:#7A8590;--blue:#005A8C;--cyan:#0072B0}
+html.a11y *,html.a11y *::before,html.a11y *::after{animation:none!important;transition:none!important}
+html.a11y .step{transform:none}
+html.a11y .cite{font-size:16px;color:#1E2328}
+html.a11y .chip{font-size:17px;background:#CDE8F8;color:#003D61}
+html.a11y .s-circle .ccard{font-size:15px}
+html.a11y .s-dom .q4 li,html.a11y .s-gross .st,html.a11y .s-body .sig{font-size:17px}
+html.a11y .s-poll .code,html.a11y .s-plan .priv{font-size:17px}
+html.a11y :focus-visible{outline:4px solid var(--yellow)!important;outline-offset:3px}
+html.a11y #lpanel .lexp{font-size:20px}
+html.a11y #drawer{font-size:21px}
+html.a11y .s-wheel .seg text{font-size:16px}
+html.a11y .s-wheel .nu path{opacity:.75}
+
+.s-wheel .seg:focus,.s-body .spot:focus{outline:none}
+.s-wheel .seg:focus-visible path,.s-body .spot:focus-visible .dot{stroke:var(--yellow);stroke-width:5}
+
+#pReset .full{display:none}
+.p-top{flex-wrap:nowrap}
+.p-top .p-tools .p-btn{white-space:nowrap}
+@media (max-width:1250px){.p-top .p-status{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
+.s-poll .ptitle{font-size:34px!important}
+
+.a11y-btn.on{background:var(--cyan);color:#fff!important;border-color:var(--cyan)!important;border-radius:999px;padding:2px 8px}
+@page plan{size:A4 portrait;margin:0}
+@media print{html.print-plan #planSheet{page:plan}}
+

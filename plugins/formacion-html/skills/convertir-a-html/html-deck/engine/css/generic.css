@@ -1,0 +1,91 @@
+/* ================= GENERIC CONTENT SLIDES (converter targets: content that is not an activity) ================= */
+/* content area shared by generic slides: below the title, above the bottom margin */
+.g-body{position:absolute;left:64px;right:64px;top:150px;bottom:60px}
+.s-bul .title,.s-cols .title,.s-tab .title,.s-img .title{max-width:1000px}
+
+/* auto-fit: the engine shrinks font-size inside .fit until the content fits its box */
+.fit{overflow:hidden}
+
+/* bullets */
+.s-bul .g-body{font-size:28px}
+.s-bul .bl{list-style:none;display:flex;flex-direction:column;gap:.7em;line-height:1.3}
+.s-bul .bl > li{position:relative;padding-left:1.4em}
+.s-bul .bl > li::before{content:"";position:absolute;left:.2em;top:.45em;width:.42em;height:.42em;border-radius:50%;background:var(--cyan)}
+.s-bul .bl ul{list-style:none;margin-top:.35em;display:flex;flex-direction:column;gap:.3em;font-size:.82em;color:var(--ink-2)}
+.s-bul .bl ul li{position:relative;padding-left:1.2em}
+.s-bul .bl ul li::before{content:"–";position:absolute;left:0;color:var(--cyan)}
+.s-bul .bl.num{counter-reset:n}
+.s-bul .bl.num > li{counter-increment:n;padding-left:1.8em}
+.s-bul .bl.num > li::before{content:counter(n);width:1.3em;height:1.3em;top:0;left:0;border-radius:50%;background:var(--sky);color:var(--blue);font-weight:900;font-size:.8em;display:grid;place-items:center}
+.s-bul .g-body.with-key{bottom:150px}
+.g-key a,.cnote a,.tnote a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.g-key{position:absolute;left:64px;right:64px;bottom:50px;display:flex;gap:18px;align-items:center;padding:20px 26px;border-radius:18px;background:var(--blue);color:#fff;font-size:22px;font-weight:700;line-height:1.3}
+.g-key svg{flex:none}
+
+/* section divider */
+.s-sec{background:linear-gradient(135deg,var(--cyan) 0%,var(--blue) 70%)!important;color:#fff}
+.s-sec .logo{color:#fff}
+.s-sec .sec-num{position:absolute;left:64px;top:200px;font-size:120px;font-weight:900;line-height:1;color:var(--yellow)}
+.s-sec h2{position:absolute;left:64px;top:340px;right:200px;font-size:60px;font-weight:400;line-height:1.1;letter-spacing:-.5px}
+.s-sec .sec-sub{position:absolute;left:64px;top:500px;right:200px;font-size:26px;line-height:1.35;color:#E0E7FF}
+.s-sec .sec-ring{position:absolute;right:-160px;bottom:-160px;width:560px;height:560px;border-radius:50%;border:70px solid rgba(255,255,255,.08)}
+
+/* image + text */
+.s-img .media{position:absolute;top:150px;bottom:60px;width:560px;border-radius:24px;overflow:hidden;background:var(--sky);display:grid;place-items:center}
+.s-img .media img{width:100%;height:100%;object-fit:cover;display:block}
+.s-img .media.contain img{object-fit:contain}
+.s-img.right .media{right:64px} .s-img.left .media{left:64px}
+.s-img .copy{position:absolute;top:150px;bottom:60px;width:560px;font-size:24px;line-height:1.4}
+.s-img.right .copy{left:64px} .s-img.left .copy{right:64px}
+.s-img .copy p + p,.s-img .copy p + ul,.s-img .copy ul + p{margin-top:.7em}
+.s-img .copy ul{list-style:none;display:flex;flex-direction:column;gap:.5em}
+.s-img .copy li{position:relative;padding-left:1.2em}
+.s-img .copy li::before{content:"";position:absolute;left:.1em;top:.5em;width:.38em;height:.38em;border-radius:50%;background:var(--cyan)}
+.s-img.full .media{left:64px;right:64px;width:auto}
+.s-img .caption{position:absolute;left:64px;right:64px;bottom:22px;font-size:14px;color:var(--ink-2);font-style:italic}
+
+/* columns */
+.s-cols .cols{display:grid;gap:24px;height:100%}
+.s-cols .cols.four{gap:18px}.s-cols .cols.four .col{font-size:22px;padding:22px 22px}
+.s-cols .g-body.with-note{bottom:130px}
+.s-cols .cnote{position:absolute;left:64px;right:64px;bottom:56px;height:60px;display:flex;align-items:center;font-size:22px;line-height:1.3;color:var(--ink-2)}
+.s-cols .col{background:#F6F9FB;border:1px solid #E6EDF2;border-radius:18px;padding:26px 28px;font-size:25px;line-height:1.35;overflow:hidden}
+.s-cols .col h3{font-size:1.18em;color:var(--blue);margin-bottom:14px;padding-bottom:10px;border-bottom:3px solid var(--yellow)}
+.s-cols .col ul{list-style:none;display:flex;flex-direction:column;gap:.5em}
+.s-cols .col li{position:relative;padding-left:1.1em}
+.s-cols .col li::before{content:"";position:absolute;left:0;top:.5em;width:.36em;height:.36em;border-radius:50%;background:var(--cyan)}
+
+/* quote */
+.s-quote .qbox{position:absolute;left:140px;right:140px;top:150px;bottom:120px;display:flex;flex-direction:column;justify-content:center}
+.s-quote .qmark{position:absolute;left:70px;top:90px;font-size:240px;line-height:1;color:var(--sky);font-weight:900}
+.s-quote .qbox{font-size:44px}
+.s-quote blockquote{font-size:1em;line-height:1.25;color:var(--blue);font-weight:400;position:relative}
+.s-quote .who{margin-top:30px;font-size:.5em;color:var(--ink-2)}
+.s-quote .who b{color:var(--ink)}
+
+/* table */
+.s-tab .g-body{font-size:20px}
+.s-tab table{width:100%;border-collapse:separate;border-spacing:0;font-size:1em;line-height:1.3}
+.s-tab th{background:var(--blue);color:#fff;text-align:left;padding:14px 18px;font-weight:700}
+.s-tab th:first-child{border-top-left-radius:14px} .s-tab th:last-child{border-top-right-radius:14px}
+.s-tab td{padding:12px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+.s-tab tr:nth-child(even) td{background:#F6F9FB}
+.s-tab .tnote{margin-top:14px;font-size:.65em}
+
+/* default cover art when the course brings no illustration (brand CSS can override it) */
+.s-cover .cover-photo.default-art{background:linear-gradient(145deg,var(--cyan) 0%,var(--blue) 70%)}
+.s-cover .cover-photo.default-art::before,.s-cover .cover-photo.default-art::after{content:"";position:absolute;border-radius:50%}
+.s-cover .cover-photo.default-art::before{width:420px;height:420px;right:-90px;top:-80px;border:60px solid rgba(255,255,255,.10)}
+.s-cover .cover-photo.default-art::after{width:220px;height:220px;left:120px;bottom:90px;background:var(--yellow);opacity:.9}
+.s-cols .col p + p,.s-cols .col p + ul,.s-cols .col ul + p{margin-top:.5em}
+/* video: a big play card; the video itself opens in the viewer (or the host's), nothing loads before the click */
+.s-video .vplay{position:absolute;left:140px;right:140px;top:150px;bottom:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+  border:0;border-radius:24px;background:var(--blue);color:#fff;font:inherit;cursor:pointer;text-align:center;padding:30px}
+.s-video .vplay:hover .vicon{transform:scale(1.06)}
+.s-video .vplay:focus-visible{outline:4px solid var(--yellow);outline-offset:4px}
+.s-video .vicon{width:120px;height:120px;border-radius:50%;background:#fff;display:grid;place-items:center;transition:transform .2s}
+.s-video .vicon svg{width:52px;height:52px;margin-left:8px;fill:var(--blue)}
+.s-video .vlabel{font-size:30px;font-weight:700;max-width:900px}
+.s-video .vsrc{font-size:18px;opacity:.8}
+.s-video .vcap{position:absolute;left:140px;right:140px;bottom:84px;font-size:20px;color:var(--ink-2);text-align:center}
+@media (prefers-reduced-motion:reduce){.s-video .vicon{transition:none}}

@@ -1,0 +1,36 @@
+<div id="bar"><i></i></div>
+<div id="help"><span><kbd>→</kbd><kbd>←</kbd>navigate</span><span class="k2"><kbd>N</kbd>notes</span><span class="k2"><kbd>P</kbd>presenter view</span><span class="k2"><kbd>F</kbd>fullscreen</span><span class="k2"><kbd>L</kbd><button class="lang-btn" id="hLang">{{LANG_LABEL}}</button></span><span class="k2"><kbd>A</kbd><button class="a11y-btn" id="hA11y">Accessible</button></span><button id="openP">Open presenter view</button></div>
+<div id="toast"></div>
+<button id="notesBtn" title="Show speaker notes (N)">📝 Notes</button>
+<div id="drawer" aria-label="Speaker notes"><div class="dh"><span>Speaker notes · <span id="dTitle"></span></span><span class="warn">Visible on this window: if you share it in Teams, use presenter view (P) instead</span><button id="dClose">Hide (N)</button></div><div id="dBody"></div></div>
+
+<div id="lpanel"><div class="lnav"><button id="lPrev" aria-label="Previous">‹</button><span class="lcount" id="lCount"></span><button class="primary" id="lNext" aria-label="Next">›</button></div>
+<div class="lexp" id="lExp"></div>
+<div class="ltools"><span class="badge">Self-study version</span><button class="lang-btn" id="lLang">{{LANG_LABEL}}</button><button class="a11y-btn" id="lA11y">Accessible mode</button></div></div>
+<div id="planSheet"></div>
+
+<!-- presenter -->
+<div id="presenter" aria-label="Presenter view">
+  <div class="p-top">
+    <div><div class="meta">Elapsed</div><div class="elapsed" id="pEl">00:00</div></div>
+    <button class="p-btn primary" id="pTimer" title="Start or pause the timer (T)">▶ Start timer</button><button class="p-btn" id="pReset" title="Reset timer">↺<span class="full"> Reset timer</span></button>
+    <div><div class="meta">Time</div><div class="clock" id="pClock">--:--</div></div>
+    <div class="sp"></div>
+    <span class="p-status off" id="pStatus">Not connected</span>
+    <span class="p-tools"><button class="p-btn lang-btn" id="pLang" title="Language (L)">{{LANG_LABEL}}</button><button class="p-btn a11y-btn" id="pA11y" title="Accessible mode for learners (A)">Aa</button><button class="p-btn" id="pSmall" title="Smaller notes">A−</button><button class="p-btn" id="pBig" title="Bigger notes">A+</button><button class="p-btn" id="pLayout" title="Switch layout (C)">◧ Compact</button></span>
+    <button class="p-btn" id="pPrev">← Prev</button>
+    <button class="p-btn primary" id="pNext">Next →</button>
+  </div>
+  <div class="p-cur">
+    <div class="p-label"><span id="pCurLbl">Current</span><span class="p-steps" id="pSteps"></span></div>
+    <div class="p-frame" id="fCur"><iframe title="Current slide" id="ifCur"></iframe></div>
+  </div>
+  <div class="p-side">
+    <div class="p-label p-nextline"><span id="pNextLbl">Next</span></div>
+    <div class="p-frame p-next" id="fNext"><iframe title="Next slide" id="ifNext"></iframe></div>
+    <div class="p-label notes-lbl"><span>Speaker notes</span></div>
+    <div class="p-notes" id="pNotes"></div>
+  </div>
+  <div class="p-foot">Keyboard here also controls the deck: → / Space next · ← previous. You can click the interactive elements in the <b>current slide</b> preview: learners see the change. Share only the <b>audience window</b> in Teams (Share → Window).</div>
+</div>
+

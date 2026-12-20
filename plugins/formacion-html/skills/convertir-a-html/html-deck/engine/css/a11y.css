@@ -1,0 +1,46 @@
+/* ================= ACCESSIBILITY (applies to trainer and learner versions) ================= */
+/* screen-reader-only text */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* visible keyboard focus everywhere (only shows when using the keyboard) */
+:focus-visible{outline:3px solid #F59E0B!important;outline-offset:3px!important;box-shadow:0 0 0 6px rgba(30,35,40,.55)!important;border-radius:6px}
+.s-dom .q4:focus-visible,.s-resp .card:focus-visible,.s-gross .stage:focus-visible,.s-pw .seg:focus-visible{outline:4px solid #F59E0B!important}
+.s-wheel .seg:focus-visible,.s-body .spot:focus-visible{outline:none!important;box-shadow:none!important}
+.s-wheel .seg:focus-visible path{stroke:#1E2328;stroke-width:6}
+.s-body .spot:focus-visible .dot{stroke:#1E2328;stroke-width:6}
+.s-plan .fld select:focus-visible,.s-plan .fld textarea:focus-visible{outline:3px solid #F59E0B!important;border-color:#1E2328}
+
+/* contrast: darker text tones (logos are exempt, but small text is not) */
+:root{--ink-2:#3F4954}
+.s-cover .url{color:#312E81}
+.chip{color:#312E81}
+#help button,.lang-btn,.a11y-btn{color:#312E81}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #help button,:root:not([data-theme="light"]) .lang-btn,:root:not([data-theme="light"]) .a11y-btn{color:#A5B4FC}}
+:root[data-theme="dark"] #help button,:root[data-theme="dark"] .lang-btn,:root[data-theme="dark"] .a11y-btn{color:#A5B4FC}
+#lpanel .lexp .lt{color:#312E81}
+
+/* meaning not only by colour: text label for how a message fits */
+.s-rm .fit{grid-column:1 / -1;justify-self:start;font-size:13px;font-weight:900;letter-spacing:1px;text-transform:uppercase;padding:4px 10px;border-radius:999px;color:#fff}
+.s-rm .person.good .fit{background:var(--good)} .s-rm .person.ok .fit{background:#8A6500} .s-rm .person.poor .fit{background:var(--bad)}
+
+/* keyboard hint on the circle of control */
+.s-circle .khint{position:absolute;left:18px;bottom:12px;font-size:13px;color:var(--ink-2)}
+
+/* respect the operating system "reduce motion" setting automatically */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .step{transform:none}
+}
+
+/* Windows high-contrast (forced colours): keep meaningful colours and outlines */
+@media (forced-colors: active){
+  .s-wheel svg,.s-body svg,.s-ice svg,.s-stress .light,.s-reframe .rtrack,.s-reframe .ibar,.s-pw .mbar,.s-why .ring svg{forced-color-adjust:none}
+  .s-dom .q4,.s-resp .face,.s-rm .person,.s-circle .ccard,.s-stress .lv,.s-branch .opt,.s-obj .item,.s-why .card{border:2px solid CanvasText}
+  .s-stress .lamp.on{outline:4px solid Highlight}
+  :focus-visible{outline:3px solid Highlight!important}
+}
+:root{--good:#176F47}
+.s-ice .tip b,.s-circle .remember b,.s-circle .r2 span,.s-cover .badge .dot,.s-body .insight b,.s-stress .act b,.s-pw .fact b,.s-branch .lens b,.s-why .icon3,.s-reframe .rslider > span:last-child{color:#312E81}
+.s-reframe .rslider > span:last-child{color:var(--good)}
+
+
