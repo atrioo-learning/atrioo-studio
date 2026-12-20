@@ -140,6 +140,8 @@ def compare(s, c):
         rows.append(f'<div class="c-row step">{lab}<div class="c-cell l">{r["left"]}</div><span class="c-arrow" aria-hidden="true">{ARROW_SVG}</span>'
                     f'<div class="c-cell r">{r["right"]}</div></div>')
     labels = ' labels' if has_labels else ''
+    if has_labels and all(len(r.get('label', '')) <= 2 for r in s['rows']):
+        labels += ' letters'     # the letters of an acronym: large, in the model's colour
     note = f'<p class="cnote step">{s["note"]}</p>' if s.get('note') else ''
     wn = ' with-note' if note else ''
     return (f'{c.logo()}\n  {heading(s)}\n'

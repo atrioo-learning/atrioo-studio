@@ -485,8 +485,14 @@
   function fitText(){
     // steps not shown yet sit 14px lower (their entrance animation): without this, that offset reads as overflow
     document.documentElement.classList.add('fitting');
-    slides.forEach(sl=>{ const boxes=sl.querySelectorAll('.fit'); if(!boxes.length) return;
+    slides.forEach(sl=>{ const boxes=sl.querySelectorAll('.fit'), ti=sl.querySelector(':scope > .title'); if(!boxes.length && !ti) return;
       const hidden = getComputedStyle(sl).display==='none'; if(hidden){ sl.style.display='block'; sl.style.visibility='hidden'; }
+      // a title that wraps would run into the kicker and the content under it: smaller, down to 30px, until it fits one line
+      // (still too long at 30px: it may also take the width up to the logo, down to 26px)
+      if(ti){ ti.style.fontSize=''; ti.style.maxWidth=''; const cs=getComputedStyle(ti);
+        if(cs.position==='absolute' && parseFloat(cs.top)<60){ const k=ti.querySelector('.kicker'), kh=k?k.offsetHeight+6:0, wraps=()=>ti.offsetHeight-kh > fs*1.12*1.5; let fs=parseFloat(cs.fontSize), n=0;
+          while(wraps() && fs>30 && n++<20){ fs-=2; ti.style.fontSize=fs+'px'; }
+          if(wraps()){ ti.style.maxWidth='1040px'; while(wraps() && fs>26 && n++<30){ fs-=2; ti.style.fontSize=fs+'px'; } } } }
       boxes.forEach(el=>{ el.style.fontSize=''; let fs=parseFloat(getComputedStyle(el).fontSize), n=0;
         while((el.scrollHeight>el.clientHeight+1 || el.scrollWidth>el.clientWidth+1) && fs>12 && n++<60){ fs*=0.95; el.style.fontSize=fs.toFixed(1)+'px'; } });
       if(hidden){ sl.style.display=''; sl.style.visibility=''; } });

@@ -54,7 +54,10 @@ def hint(s):
         return 'conversation (messages on a phone, one by one)'
     if re.search(r'\b(role[- ]?play|in pairs|in trios|observer|scenario)\b', t):
         return 'role-play (roles, rounds, scenarios)'
-    if re.search(r'\b(model|framework|steps?|stages?|phases?|process|acronym)\b', t) or (
+    # a model is a set of parts: said in the title ("The 5 steps of..."), or lines that start with the letters or step numbers.
+    # A text that only mentions a model by name ("apply the LEARN model") is not one.
+    head = plain(s.get('title', '')).lower()
+    if re.search(r'\b(framework|steps?|stages?|phases?|acronym|pillars?)\b', head) or (
             2 <= len(lines) <= 6 and all(re.match(r'^\s*([A-Z])\b[\s:.\-–]', plain(x)) for x in lines)):
         return 'model (one tile per part, built step by step)'
     if any(plain(x).endswith('?') for x in lines) and len(lines) >= 2:

@@ -137,7 +137,7 @@ class Mapper:
         if note_words > 35 or any(sum(len(t['paragraphs']) for t in c) < 2 for c in clusters):
             return None
         tops = [min(t['pos']['y'] for t in c) for c in clusters]
-        if max(tops) - min(tops) > 0.12:
+        if max(tops) - min(tops) > 0.18:
             return None
         cols = []
         for c in clusters:
@@ -344,6 +344,34 @@ class Mapper:
                     r['role'] = escape(parts[1].strip(), quote=False)
             return r, warn
 
+        # 3b model: a SmartArt of 2-6 shapes, each with text inside (an acronym, steps, a framework).
+        # Text boxes laid one under each shape (examples, one per part) go into the parts, left to right.
+        sa = next((t for t in texts if t.get('smartart')), None)
+        tops = [k for k, p in enumerate(sa['paragraphs']) if p['level'] == 0] if sa else []
+        if sa and 2 <= len(tops) <= 6 and all(b - a > 1 for a, b in zip(tops, tops[1:] + [len(sa['paragraphs'])])):
+            others = sorted([t for t in texts if t is not sa and t.get('pos')], key=lambda t: t['pos']['x'])
+            extra = sum(words(p['text']) for t in texts if t is not sa for p in t['paragraphs'])
+            if len(others) in (0, len(tops)) or extra <= 35:
+                parts = []
+                for a, b in zip(tops, tops[1:] + [len(sa['paragraphs'])]):
+                    kids = [p['html'] for p in sa['paragraphs'][a + 1:b]]
+                    part = {'name': sa['paragraphs'][a]['html'], 'points': kids[:4]}
+                    if len(kids) > 4:
+                        part['text'] = ' '.join(kids[4:])
+                    parts.append(part)
+                initials = ''.join(plain(x['name'])[:1] for x in parts)
+                if initials.isalpha() and initials.isupper() and re.search(r'\b' + initials + r'\b', plain(title)):
+                    for x in parts:
+                        x['letter'] = plain(x['name'])[:1]
+                r = done('model', title=title or out['label'], parts=parts)
+                if others and len(others) == len(tops):
+                    for x, t in zip(parts, others):
+                        x['text'] = ' '.join(filter(None, [x.get('text'), join_sentences([p['html'] for p in t['paragraphs']])]))
+                elif others:
+                    r['note'] = join_sentences([p['html'] for t in others for p in t['paragraphs']])
+                warn.append('SmartArt turned into a model: check the parts')
+                return r, warn
+
         # 4 image (+ text)
         if images:
             img = max(images, key=lambda i: (i.get('pos') or {}).get('w', 0) * (i.get('pos') or {}).get('h', 0))
@@ -419,9 +447,13 @@ class Mapper:
         r = done('bullets', title=title or out['label'])
         if key:
             r['key'] = key
-        if len(items) > MAX_BULLETS:
-            warn.append(f'{len(items)} bullets: only {MAX_BULLETS} kept, split the slide')
-            items = items[:MAX_BULLETS]
+        if len(items) > MAX_BULLETS:     # nothing is dropped: a long list goes in two columns
+            half = (len(items) + 1) // 2
+            warn.append(f'{len(items)} bullets: put in two columns, consider splitting the slide')
+            r = done('columns', title=title or out['label'], columns=[{'bullets': items[:half]}, {'bullets': items[half:]}])
+            if key:
+                r['note'] = key
+            return r, warn
         r['bullets'] = items
         if steps or (paras and all(p.get('numbered') for p in paras if p['level'] == 0)):
             r['numbered'] = True
@@ -440,7 +472,10 @@ class Mapper:
             first = False
             slides.append(s)
             self.report.append((sl['index'], s['type'], warn))
-        t = title or self.x.get('title') or (plain(' '.join(slides[0].get('titleWords', []))) if slides else '') or cid
+        meta = self.x.get('title') or ''
+        if re.fullmatch(r'(microsoft )?(powerpoint )?(presentation|presentaci[oó]n)( de powerpoint)?|untitled|sin t[ií]tulo|slide \d+', meta.strip(), re.I):
+            meta = ''      # the default title Office writes, not the course's
+        t = title or meta or (plain(' '.join(slides[0].get('titleWords', []))) if slides else '') or cid
         return {
             'id': cid, 'title': t, 'org': org, 'languages': [lang],
             'source': {'file': self.x['source'], 'converter': 'rules-0.1'},

@@ -132,6 +132,11 @@
 .s-resp .back{transform:rotateY(180deg);color:#fff;font-size:18px;line-height:1.4}
 .s-resp .back h4{font-size:24px}
 .s-resp .bad .back{background:var(--bad)} .s-resp .meh .back{background:#8A6D1F} .s-resp .good .back{background:var(--good)}
+.s-resp .ask.wide{left:64px;right:64px}
+.s-resp .cards.wide{left:64px;grid-template-columns:repeat(var(--n,2),1fr)}
+.s-resp .cards.wide .back{font-size:22px}
+.s-resp .front.big{align-items:center;text-align:center;font-size:32px;font-weight:700;color:var(--ink)}
+.s-resp .front.big .letter{font-size:96px;letter-spacing:0;line-height:1}
 .s-resp .lbl{position:absolute;left:64px;top:440px;width:300px}
 
 /* ---------- 8 gross ---------- */

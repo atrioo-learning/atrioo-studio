@@ -217,6 +217,9 @@ def walk_shapes(pp, slide_part, layout, tree, out, media_dir, counter):
                 continue
             blip = el.find('.//a:blip', NS)
             rid = blip.get(R_EMBED) if blip is not None else None
+            if not rid and blip is not None:     # an SVG with no PNG copy (Insert > Icons, or a pasted SVG)
+                svg = blip.find('.//{http://schemas.microsoft.com/office/drawing/2016/SVG/main}svgBlip')
+                rid = svg.get(R_EMBED) if svg is not None else None
             target = pp.rels(slide_part).get(rid, (None, None))[1] if rid else None
             cnv = el.find('.//p:cNvPr', NS)
             alt = (cnv.get('descr') or '').strip() if cnv is not None else ''

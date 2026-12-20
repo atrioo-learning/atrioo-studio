@@ -94,12 +94,12 @@
 .s-model .title,.s-cmp .title,.s-role .title{max-width:1000px}
 .s-model .g-body.with-note,.s-cmp .g-body.with-note{bottom:130px}
 .s-model .m-row{display:grid;gap:16px;height:100%}
-.s-model .m-part{position:relative;display:flex;flex-direction:column;border-radius:20px;overflow:visible;background:color-mix(in srgb,var(--mc) 12%,#fff)}
+.s-model .m-part{position:relative;display:flex;flex-direction:column;min-height:0;border-radius:20px;overflow:visible;background:color-mix(in srgb,var(--mc) 12%,#fff)}
 .s-model .m-head{background:var(--mc);color:var(--mt,#fff);border-radius:20px 20px 0 0;padding:18px 12px 14px;text-align:center}
 .s-model .m-letter{font-size:96px;font-weight:900;line-height:1}
 .s-model .m-letter.num{font-size:64px}
 .s-model .m-name{font-size:21px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-top:6px;line-height:1.15}
-.s-model .m-body{flex:1;padding:18px 18px 16px;font-size:21px;line-height:1.35;color:var(--ink);overflow:hidden}
+.s-model .m-body{flex:1;min-height:0;padding:18px 18px 16px;font-size:21px;line-height:1.35;color:var(--ink);overflow:hidden}
 .s-model .m-body ul{list-style:none;display:flex;flex-direction:column;gap:.45em}
 .s-model .m-body li{position:relative;padding-left:1em}
 .s-model .m-body li::before{content:"";position:absolute;left:0;top:.5em;width:.34em;height:.34em;border-radius:50%;background:var(--mc)}
@@ -116,6 +116,8 @@
 .s-cmp .c-row{flex:1 1 0;max-height:118px;display:grid;grid-template-columns:1fr 56px 1fr;align-items:stretch}
 .s-cmp .c-grid.labels,.s-cmp .labels .c-row{grid-template-columns:150px 1fr 56px 1fr}
 .s-cmp .c-label{display:flex;align-items:center;padding-right:16px;font-size:.7em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);line-height:1.2}
+.s-cmp .c-grid.labels.letters,.s-cmp .labels.letters .c-row{grid-template-columns:72px 1fr 56px 1fr}
+.s-cmp .letters .c-label{justify-content:center;padding-right:12px;font-size:1.9em;font-weight:900;letter-spacing:0;color:var(--blue)}
 .s-cmp .c-cell{display:flex;align-items:center;padding:14px 20px;border-radius:14px;background:#F6F9FB;border:1px solid #E6EDF2}
 .s-cmp .c-cell.l{color:var(--ink-2)}.s-cmp .c-cell.r{border-left:5px solid var(--good);background:#fff;color:var(--ink)}
 .s-cmp .c-arrow{display:flex;align-items:center;justify-content:center;color:var(--cyan)}

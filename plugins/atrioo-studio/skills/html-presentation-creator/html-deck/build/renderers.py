@@ -9,6 +9,7 @@ validator (build/validate.py) rejects anything else.
 Common fields on every slide (handled in render_slide):
   type, label (short name used in navigation), notes {cue, time, text[]}, explain
 """
+import re
 import json
 from html import escape
 
@@ -190,16 +191,18 @@ def chat_scenario(s, c):
 
 def flip_cards(s, c):
     cards = []
+    wide = '' if s.get('quote') or s.get('hint') else ' wide'      # nothing on the left: the cards take the whole width
     for i, k in enumerate(s['cards']):
+        big = ' big' if len(re.sub(r'<[^>]+>', ' ', k['front']).split()) <= 4 else ''   # a short front: large, centred
         cards.append(f'<div class="card {k["result"]} pop"{d(300 + 100 * i)} tabindex="0" role="button"><div class="inner">'
-                     f'<div class="face front"><span class="letter">{k.get("letter", "ABCDEF"[i])}</span>{k["front"]}<span class="tap">{s.get("tapLabel", "click to reveal")}</span></div>'
+                     f'<div class="face front{big}"><span class="letter">{k.get("letter", "ABCDEF"[i])}</span>{k["front"]}<span class="tap">{s.get("tapLabel", "click to reveal")}</span></div>'
                      f'<div class="face back"><h4>{k["backTitle"]}</h4>{k["back"]}</div></div></div>')
     return f'''{c.logo()}
   {heading(s)}
   {f'<p class="quote rise"{d(150)}>{s["quote"]}</p>' if s.get('quote') else ''}
   {f'<p class="lbl rise"{d(250)}><span class="chip">{s["hint"]}</span></p>' if s.get('hint') else ''}
-  <p class="ask rise"{d(200)}>{s['ask']}</p>
-  <div class="cards">
+  <p class="ask rise{wide}"{d(200)}>{s['ask']}</p>
+  <div class="cards{wide}" style="--n:{3 if len(cards) == 3 and wide else 2}">
     {chr(10).join(cards)}
   </div>'''
 
