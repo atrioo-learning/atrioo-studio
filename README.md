@@ -14,7 +14,7 @@ Claude convierte el original y lo rediseña como sesión de formación:
 - **Actividades en directo**: votación, quiz, escala, nube de palabras, pregunta abierta. El formador añade las respuestas del chat de la reunión, sin servidor.
 - **Actividades de clic**: tarjetas que se giran, frases que se reescriben, arrastrar y clasificar, cuadrantes, escenarios con ramas, plan de acción
 - Objetivos, ideas clave y notas del formador con tiempos
-- Respeta la marca del original: colores, letra y logo
+- **Respeta el aspecto de cada original**: colores, letra y logo del PowerPoint, Word o PDF, también los aplicados a mano. El estilo atrioo solo se usa si el archivo no tiene ninguno (texto o PDF sin color)
 - **Dos archivos**: `deck.html` para el formador (notas y vista de moderador) y `deck-learner.html` para el alumno
 - Paquete **SCORM 1.2** opcional para subirlo a un LMS
 - Un único archivo HTML por versión: funciona sin conexión y no carga nada externo

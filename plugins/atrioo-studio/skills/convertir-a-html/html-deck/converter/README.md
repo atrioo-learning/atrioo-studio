@@ -135,12 +135,12 @@ python3 converter/assessment.py courses/mi-curso --remove
 
 El conversor reconoce el estilo del archivo y lo aplica (`converter/brand.py`):
 
-- **Colores**: los del tema de la PPT o del Word (`dk1`, `dk2`, `accent1`…). El principal de la marca da el color de acento; el oscuro del tema (`dk2`), el de los títulos; otro color del tema con un tono distinto, el de resaltado. Se oscurecen lo justo para leerse sobre blanco (títulos 7:1, acento 4,5:1).
-- **Letra**: la del cuerpo del tema. La presentación no descarga ninguna fuente: usa esa letra si el ordenador que proyecta la tiene y, si no, Lato, que va siempre incrustada. Calibri y Aptos (las de Office por defecto) se dejan en Lato.
+- **Colores**: los del tema de la PPT o del Word (`dk1`, `dk2`, `accent1`…). Si el tema es el de Office, se completan con los colores aplicados a mano en diapositivas, patrones o el cuerpo del Word (lo más usado manda); en un PDF, los colores de sus páginas. El principal de la marca da el color de acento; el oscuro del tema (`dk2`), el de los títulos; otro color del tema con un tono distinto, el de resaltado. Se oscurecen lo justo para leerse sobre blanco (títulos 7:1, acento 4,5:1).
+- **Letra**: la del cuerpo del tema. La presentación no descarga ninguna fuente: usa esa letra si el ordenador que proyecta la tiene y, si no, Lato, que va siempre incrustada. Si el tema es el de Office y el texto lleva otra letra aplicada a mano, se usa la más frecuente; en un PDF, la de sus páginas. También Calibri o Aptos si son las del original.
 - **Logo**: la imagen más pequeña del patrón de diapositivas que esté cerca de un borde (PNG, JPG, GIF o SVG). Si no hay, el nombre de la organización como texto.
-- Un archivo con el tema estándar de Office, sin logo, no tiene marca: sale con el estilo atrioo.
+- Siempre se usa el aspecto del original, también el de Office tal cual.
 - En Studio, la tarjeta «Marca» muestra lo reconocido y deja cambiar colores (avisa si un color se lee mal sobre blanco), letra y logo, volver al estilo del original o al de atrioo; todo con «Deshacer».
-- El PDF y el texto no tienen tema: salen con el estilo atrioo y se puede poner la marca en Studio.
+- Solo el texto, el Markdown y un PDF sin color salen con el estilo atrioo; la marca se puede poner en Studio.
 
 ## Dónde va el contenido: modos de IA y plataformas
 

@@ -28,8 +28,8 @@ DOC_TYPES = ('.docx', '.md', '.markdown', '.txt', '.text', '.pdf')
 def doc_course(path, out, cid, title=None, org='', lang='en'):
     """Extract and map a document. Returns (course, mapper); writes course.json and the report."""
     x = extract_doc(path, out)
-    if path.lower().endswith('.docx'):
-        x['brand'] = brand.read(path, os.path.join(out, 'media'))   # Word theme colours and fonts
+    if path.lower().endswith(('.docx', '.pdf')):
+        x['brand'] = brand.read(path, os.path.join(out, 'media'))   # Word theme, colours and fonts applied by hand; PDF colours and fonts
     m = Mapper(x)
     course = m.course(cid, title, org, lang)
     # warnings of the cutting step (split parts, missing images) join the mapper's

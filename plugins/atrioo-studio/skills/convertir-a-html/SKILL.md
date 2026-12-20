@@ -28,7 +28,22 @@ python3 <skill>/html-deck/converter/doc2course.py "<archivo>" --lang es --out "<
 - **.ppt y .doc** (formatos antiguos): conviértelos antes con LibreOffice (`soffice --headless --convert-to pptx|docx`). Si no está instalado, pide al usuario que guarde el archivo como .pptx o .docx.
 - Si el PDF es un escaneo sin texto, díselo al usuario.
 
-Se crea `curso/` con `course.json`, `media/` y `conversion-report.md`. El conversor ya aplica la marca del original (colores, letra y logo).
+Se crea `curso/` con `course.json`, `media/` y `conversion-report.md`.
+
+### El aspecto del original
+
+**La presentación debe verse como el original, no con el estilo atrioo.** El conversor rellena `theme` en `course.json` a partir del archivo:
+- **PPTX y Word:** colores y letras del tema, completados con los aplicados a mano en diapositivas y texto, y el logo del patrón.
+- **PDF:** los colores y las letras de sus páginas.
+- `"source": "original"` indica que el aspecto viene del archivo.
+
+Revisa `theme` antes de seguir:
+- Si tiene `"source": "original"`, respétalo. No lo cambies por colores tuyos ni por los de atrioo.
+- Si puedes ver el original (imágenes de las diapositivas o del PDF) y `theme` no se parece, corrígelo en `course.json`: `theme.colors` (`primary` = títulos, `accent` = color principal, `highlight` = segundo color, `surface` = fondo suave, `ink` = texto; todos `#RRGGBB`), `theme.font` (nombre de la letra) y `"source": "original"`.
+- Si `theme` no tiene `source`, el archivo no aporta aspecto propio (texto, Markdown o PDF sin color) y se usaría el estilo atrioo. **Pregunta al usuario** por sus colores, su letra y su logo antes de compilar. Si no los da, sigue con el estilo atrioo y díselo.
+- Si el usuario da colores, letra o logo, ponlos en `theme`: logo en `theme.logo.image` como ruta dentro de `media/`, con `alt`.
+
+La letra se usa si el ordenador que proyecta la tiene instalada. Si no, se usa Lato, que va incrustada; la presentación no descarga fuentes.
 
 ## 2. Convertir lo estático en dinámico
 
