@@ -34,7 +34,7 @@ Claude convierte el original y lo rediseña como sesión de formación:
 En Claude Code:
 
 ```
-/plugin marketplace add mmartincebrian/formacion-html
+/plugin marketplace add mmartincebrian/atrioo-studio
 /plugin install atrioo-studio@atrioo-studio
 ```
 
