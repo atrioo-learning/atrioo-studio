@@ -483,11 +483,14 @@
   });
   /* auto-fit: shrink the font of .fit boxes until their content fits (generic slides fed by long PPT text) */
   function fitText(){
+    // steps not shown yet sit 14px lower (their entrance animation): without this, that offset reads as overflow
+    document.documentElement.classList.add('fitting');
     slides.forEach(sl=>{ const boxes=sl.querySelectorAll('.fit'); if(!boxes.length) return;
       const hidden = getComputedStyle(sl).display==='none'; if(hidden){ sl.style.display='block'; sl.style.visibility='hidden'; }
       boxes.forEach(el=>{ el.style.fontSize=''; let fs=parseFloat(getComputedStyle(el).fontSize), n=0;
         while((el.scrollHeight>el.clientHeight+1 || el.scrollWidth>el.clientWidth+1) && fs>12 && n++<60){ fs*=0.95; el.style.fontSize=fs.toFixed(1)+'px'; } });
       if(hidden){ sl.style.display=''; sl.style.visibility=''; } });
+    document.documentElement.classList.remove('fitting');
   }
   fitText(); try{ document.fonts.ready.then(fitText); }catch(e){}
   langHooks.push(fitText); a11yHooks.push(fitText);

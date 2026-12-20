@@ -51,10 +51,11 @@ You edit a course.json file; a separate engine renders it to an interactive HTML
 You never write HTML pages, CSS or JavaScript: you only fill course.json, following the JSON Schema.
 
 ## What to do
-1. Keep ALL the content of the original: every title, bullet, table cell, quote, image and every
+1. Keep ALL the content of the original: every title, bullet, table cell, quote and every
    sentence of the trainer notes must still be somewhere in the result (you may move it into
    another field, e.g. a question bullet becomes a flip-card, a note becomes notes.text).
-   Keep slide order. Keep image paths exactly as they are.
+   Keep slide order. Keep image paths exactly as they are and never invent one; you may leave out
+   a decorative photo when an activity takes the place of its slide.
 2. Turn the "activity candidates" of the conversion report into activity types of the schema
    when the content supports it:
    - multiple-choice question with one right answer -> `quiz` (`correct` = index, 0 = A);
@@ -184,16 +185,22 @@ def extract_json(text):
     candidates = blocks + [text]
     if '{' in text:
         candidates.append(text[text.index('{'):text.rindex('}') + 1])
-    last = None
+    first = None
     for c in candidates:
         try:
             obj = json.loads(c)
         except ValueError as e:
-            last = e
+            first = first or e      # the first candidate is the ```json block, if there is one
             continue
         if isinstance(obj, dict) and 'slides' in obj:
             return obj
-    raise ValueError(f'no course.json found in the answer ({last})')
+    where = ''
+    if isinstance(first, json.JSONDecodeError):
+        line = (blocks[0] if blocks else text).splitlines()[first.lineno - 1:first.lineno] or ['']
+        where = f': {first.msg} at line {first.lineno}, column {first.colno} of the {"json block" if blocks else "answer"}: {line[0].strip()[:120]}'
+    elif first:
+        where = f': {first}'
+    raise ValueError(f'no course.json found in the answer{where}')
 
 
 # ---------------------------------------------------------------- checks
@@ -236,10 +243,12 @@ def check_unchanged(old, new):
     for k in ('id', 'org', 'languages', 'theme'):
         if old.get(k) != new.get(k):
             errs.append(f'"{k}" must not change')
-    old_imgs = sorted(s['image'] for s in old['slides'] if s.get('image'))
-    new_imgs = sorted(s['image'] for s in new.get('slides', []) if isinstance(s, dict) and s.get('image'))
-    if old_imgs != new_imgs:
-        errs.append(f'images changed: expected {old_imgs}, got {new_imgs}')
+    # pictures: the AI may drop some (an activity can replace a photo slide) but never bring new ones
+    old_imgs = {s['image'] for s in old['slides'] if s.get('image')}
+    new_imgs = {s['image'] for s in new.get('slides', []) if isinstance(s, dict) and isinstance(s.get('image'), str) and s.get('image')}
+    extra = sorted(new_imgs - old_imgs)
+    if extra:
+        errs.append(f'images not in the original: {extra}. Use only these: {sorted(old_imgs)}')
     return errs
 
 
@@ -368,11 +377,29 @@ def call_batch(system, user, model, effort, max_tokens=64000):
 
 # ---------------------------------------------------------------- write
 
-def summarize(old, new, lost, attempts):
+def _origins_by_label(old, new):
+    """Without the keep numbers: each new slide's original, matched by label or title (0 = none)."""
+    seen, out = set(), []
+    keyed = {}
+    for n, o in enumerate(old['slides'], 1):
+        for k in (o.get('label'), o.get('title')):
+            if k and k not in keyed:
+                keyed[k] = n
+    for s in new['slides']:
+        n = next((keyed[k] for k in (s.get('label'), s.get('title')) if k in keyed and keyed[k] not in seen), 0)
+        if n:
+            seen.add(n)
+        out.append(n)
+    return out
+
+
+def summarize(old, new, lost, attempts, origins=None):
     rows = []
     olds = old['slides']
+    if not origins or len(origins) != len(new['slides']):
+        origins = _origins_by_label(old, new)
     for i, s in enumerate(new['slides']):
-        o = olds[i] if i < len(olds) else {}
+        o = olds[origins[i] - 1] if origins[i] else {}
         change = []
         if o.get('type') != s.get('type'):
             change.append(f'{o.get("type", "new")} → **{s["type"]}**')
@@ -387,6 +414,18 @@ def summarize(old, new, lost, attempts):
            '| # | Type | Label | Changes |', '|---|---|---|---|', *rows, '']
     if len(olds) != len(new['slides']):
         out.append('**Slide count changed**: review the order.\n')
+    dropped = [n for n in range(1, len(olds) + 1) if n not in set(origins)]
+    if dropped:
+        out += ['## Original slides not kept as they were', '',
+                'Removed, merged into another slide or rewritten as a new one:', '']
+        out += [f'- {n}. {olds[n - 1].get("label") or olds[n - 1].get("title") or olds[n - 1].get("type")}' for n in dropped]
+        out.append('')
+    imgs_new = {s.get('image') for s in new['slides'] if isinstance(s, dict)}
+    gone = sorted({s['image'] for s in olds if s.get('image')} - imgs_new)
+    if gone:
+        out += ['## Pictures no longer used', '', 'They stay in media/ but are not in the deck:', '']
+        out += [f'- {g}' for g in gone]
+        out.append('')
     if lost:
         out += ['## Original text not found word for word', '',
                 'Check that these were kept (the AI may have reworded them):', '']
@@ -399,7 +438,7 @@ def summarize(old, new, lost, attempts):
     return '\n'.join(out)
 
 
-def write_result(course_dir, old, new, attempts, build_it):
+def write_result(course_dir, old, new, attempts, build_it, origins=None):
     new.setdefault('source', {})['converter'] = 'rules-0.1+ai'
     cpath = os.path.join(course_dir, 'course.json')
     backup = os.path.join(course_dir, 'course.rules.json')
@@ -410,7 +449,7 @@ def write_result(course_dir, old, new, attempts, build_it):
         f.write('\n')
     lost = lost_content(old, new)
     with open(os.path.join(course_dir, 'ai-report.md'), 'w', encoding='utf-8') as f:
-        f.write(summarize(old, new, lost, attempts))
+        f.write(summarize(old, new, lost, attempts, origins))
     print(f'Wrote {cpath} (rules version kept in course.rules.json)')
     print(f'Report: {os.path.join(course_dir, "ai-report.md")}' + (f' — {len(lost)} texts to check' if lost else ''))
     if build_it:
@@ -451,8 +490,9 @@ def main():
         return
 
     if a.apply:
+        origins = []
         try:
-            new = expand(old, extract_json(read(a.apply)))
+            new = expand(old, extract_json(read(a.apply)), origins)
         except ValueError as e:
             sys.exit(str(e))
         errs = all_errors(old, new)
@@ -462,7 +502,7 @@ def main():
             with open(p, 'w', encoding='utf-8') as f:
                 f.write(repair_prompt(new, errs, short=False))
             sys.exit(f'Nothing written. A repair prompt is in {p}')
-        write_result(cdir, old, new, 1, not a.no_build)
+        write_result(cdir, old, new, 1, not a.no_build, origins)
         return
 
     call = call_batch if a.batch else call_claude
@@ -471,13 +511,14 @@ def main():
     text = call(system, user, a.model, a.effort, a.max_tokens)
     base = old          # what {"keep": n} refers to: the original, then the course sent back for repair
     for attempt in range(1, a.repairs + 2):
+        origins = [] if base is old else None   # keep numbers point at the original only on the first answer
         try:
-            new = expand(base, extract_json(text))
+            new = expand(base, extract_json(text), origins)
             errs = all_errors(old, new)
         except ValueError as e:
             errs, new = [f'the answer is not valid: {e}'], None
         if not errs:
-            write_result(cdir, old, new, attempt, not a.no_build)
+            write_result(cdir, old, new, attempt, not a.no_build, origins)
             return
         print(f'Attempt {attempt}: {len(errs)} problems', file=sys.stderr)
         if attempt > a.repairs:

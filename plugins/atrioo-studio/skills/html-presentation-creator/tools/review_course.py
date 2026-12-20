@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Review a redesigned course before you build it: is it a live session, or still a text deck?
+
+usage: python3 review_course.py <course>
+
+Prints what to fix, slide by slide, and exits with 1 while something must be fixed:
+- too many text slides (bullets, image-text, columns, table, quote): at most 40% of the content slides;
+- three or more text slides in a row with nothing for the group to do;
+- a stretch of 5 content slides without any activity;
+- learning goals with a single line, empty sections, "Slide N" titles;
+- text too long for its box (it would shrink to an unreadable size): bullets, model parts,
+  comparison cells, role-play scenarios, flip cards.
+It also points at text slides that look like one of the visual types (model, compare, conversation,
+role-play, flip cards). Standard library only.
+"""
+import json
+import os
+import re
+import sys
+
+TEXT = {'bullets', 'image-text', 'columns', 'table', 'quote'}
+FRAME = {'cover', 'section', 'closing', 'objectives', 'video'}
+VISUAL = {'model', 'compare', 'conversation', 'role-play'}
+MAX_TEXT_SHARE = 0.40
+
+
+def plain(x):
+    return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', x or '')).strip()
+
+
+def words(x):
+    return len(plain(x).split())
+
+
+def texts(s):
+    out = []
+    for k in ('bullets', 'paragraphs', 'points', 'items'):
+        for b in s.get(k) or []:
+            out.append(b if isinstance(b, str) else ' '.join(str(v) for v in (b.values() if isinstance(b, dict) else [b])))
+    for col in s.get('columns') or []:
+        out += [x for x in col.get('bullets') or [] if isinstance(x, str)]
+    if s.get('text'):
+        out.append(s['text'])
+    return out
+
+
+def hint(s):
+    """Which visual type a text slide looks like, if any."""
+    t = ' '.join(plain(x) for x in [s.get('title', '')] + texts(s)).lower()
+    lines = texts(s)
+    if re.search(r'\b(vs\.?|versus|instead of|before and after|do\'?s and don\'?ts|myth|fact)\b', t):
+        return 'compare (two sides, row by row)'
+    if re.search(r'\b(dialogue|dialog|conversation|says?:|replies|manager \w+ and)\b', t) or sum(1 for x in lines if re.match(r'^\s*[A-Z][a-z]+:\s', plain(x))) >= 2:
+        return 'conversation (messages on a phone, one by one)'
+    if re.search(r'\b(role[- ]?play|in pairs|in trios|observer|scenario)\b', t):
+        return 'role-play (roles, rounds, scenarios)'
+    if re.search(r'\b(model|framework|steps?|stages?|phases?|process|acronym)\b', t) or (
+            2 <= len(lines) <= 6 and all(re.match(r'^\s*([A-Z])\b[\s:.\-–]', plain(x)) for x in lines)):
+        return 'model (one tile per part, built step by step)'
+    if any(plain(x).endswith('?') for x in lines) and len(lines) >= 2:
+        return 'a question activity (poll, quiz, open-question, word-cloud, flip-cards)'
+    return ''
+
+
+def long_text(i, s):
+    """Text that would not fit its box at a readable size."""
+    issues = []
+    t = s.get('type')
+    lim = lambda label, x, n: issues.append(f'{i}: {label} has {words(x)} words (keep it under {n})') if words(x) > n else None
+    if t in ('bullets', 'image-text'):
+        bl = [b for b in (s.get('bullets') or []) + (s.get('paragraphs') or []) if isinstance(b, str)]
+        if len(bl) > (7 if t == 'bullets' else 6):
+            issues.append(f'{i}: {len(bl)} bullets (at most {7 if t == "bullets" else 6}): split it or turn it into an activity')
+        total = sum(words(b) for b in bl)
+        if total > (90 if t == 'bullets' else 60):
+            issues.append(f'{i}: {total} words of bullets: too much to read on screen; move detail to the notes')
+    if t == 'model':
+        for p in s.get('parts') or []:
+            lim(f'part "{plain(p.get("name"))}"', ' '.join([p.get('text') or ''] + (p.get('points') or [])), 26 if len(s['parts']) >= 5 else 40)
+    if t == 'compare':
+        for r in s.get('rows') or []:
+            lim('a comparison cell', r.get('left'), 16)
+            lim('a comparison cell', r.get('right'), 16)
+    if t == 'role-play':
+        n = len(s.get('scenarios') or [])
+        for sc in s.get('scenarios') or []:
+            lim(f'scenario "{plain(sc.get("title"))}"', sc.get('text'), 22 if n >= 4 else 34)
+        for r in s.get('roles') or []:
+            lim(f'role "{plain(r.get("name"))}"', r.get('task'), 24)
+    if t == 'flip-cards':
+        for c in s.get('cards') or []:
+            lim('a card back', c.get('back'), 40)
+    if t == 'conversation':
+        for m in s.get('messages') or []:
+            lim('a message', m.get('text'), 40)
+    return issues
+
+
+def review(course):
+    slides = course['slides']
+    must, should = [], []
+    content = [(i, s) for i, s in enumerate(slides, 1) if s.get('type') not in FRAME]
+    text = [(i, s) for i, s in content if s.get('type') in TEXT]
+    share = len(text) / len(content) if content else 0
+    if share > MAX_TEXT_SHARE:
+        must.append(f'{len(text)} of {len(content)} content slides are text slides ({share:.0%}); at most {MAX_TEXT_SHARE:.0%}. '
+                    'Turn some into activities or visual types (see the hints below), or merge them.')
+    run, gap = [], 0
+    for i, s in enumerate(slides, 1):
+        t = s.get('type')
+        if t in TEXT:
+            run.append(i)
+        elif t not in FRAME:
+            run = []
+        if len(run) == 3:
+            must.append(f'{run[0]}–{run[-1]}: three text slides in a row. Give the group something to do in between.')
+        if t in FRAME:
+            continue
+        gap = 0 if t not in TEXT else gap + 1
+        if gap == 5:
+            must.append(f'{i - 4}–{i}: five content slides without an activity or a visual type.')
+    for i, s in enumerate(slides, 1):
+        t = s.get('type')
+        if t == 'objectives' and len(s.get('items') or s.get('bullets') or []) < 2:
+            must.append(f'{i}: learning goals with a single line. Write 2 to 4 concrete goals, or put the goal on the cover subtitle and drop the slide.')
+        if re.fullmatch(r'(slide|diapositiva)\s*\d+', plain(s.get('title') or s.get('label') or ''), re.I):
+            must.append(f'{i}: the title is "{plain(s.get("title") or s.get("label"))}": give it a real one.')
+        if t == 'section' and not plain(s.get('title')):
+            must.append(f'{i}: empty section.')
+        must += long_text(i, s)
+        if t in TEXT:
+            h = hint(s)
+            if h:
+                should.append(f'{i} ({t}, "{plain(s.get("title"))[:50]}"): looks like {h}.')
+    used = {s.get('type') for s in slides}
+    if not used & VISUAL and len(content) >= 8:
+        should.append('No visual type at all (model, compare, conversation, role-play): models, comparisons, dialogues and role plays in the original should use them.')
+    return must, should
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    with open(os.path.join(sys.argv[1], 'course.json'), encoding='utf-8') as f:
+        course = json.load(f)
+    must, should = review(course)
+    types = {}
+    for s in course['slides']:
+        types[s.get('type')] = types.get(s.get('type'), 0) + 1
+    print(f'{len(course["slides"])} slides: ' + ', '.join(f'{k} {v}' for k, v in sorted(types.items(), key=lambda x: -x[1])))
+    if must:
+        print('\nMust fix:')
+        print('\n'.join(f'- {x}' for x in must))
+    if should:
+        print('\nWorth a look:')
+        print('\n'.join(f'- {x}' for x in should))
+    if not must and not should:
+        print('Nothing to fix.')
+    sys.exit(1 if must else 0)
+
+
+if __name__ == '__main__':
+    main()

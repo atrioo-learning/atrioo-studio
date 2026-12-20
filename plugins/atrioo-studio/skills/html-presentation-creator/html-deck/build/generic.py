@@ -134,15 +134,16 @@ def compare(s, c):
     L, R = s['left'], s['right']
     tone = lambda side, dflt: side.get('tone') or dflt
     rows = []
+    has_labels = any(r.get('label') for r in s['rows'])
     for r in s['rows']:
-        lab = f'<div class="c-label">{r["label"]}</div>' if r.get('label') else ''
+        lab = f'<div class="c-label">{r.get("label", "")}</div>' if has_labels else ''   # labels: a column of their own
         rows.append(f'<div class="c-row step">{lab}<div class="c-cell l">{r["left"]}</div><span class="c-arrow" aria-hidden="true">{ARROW_SVG}</span>'
                     f'<div class="c-cell r">{r["right"]}</div></div>')
-    labels = ' labels' if any(r.get('label') for r in s['rows']) else ''
+    labels = ' labels' if has_labels else ''
     note = f'<p class="cnote step">{s["note"]}</p>' if s.get('note') else ''
     wn = ' with-note' if note else ''
     return (f'{c.logo()}\n  {heading(s)}\n'
-            f'  <div class="g-body{wn}"><div class="c-grid{labels}">'
+            f'  <div class="g-body{wn}"><div class="c-grid{labels}">' + ('<div></div>' if has_labels else '') +
             f'<div class="c-head l t-{tone(L, "bad")} rise"{d(150)}>{L["heading"]}</div><div></div>'
             f'<div class="c-head r t-{tone(R, "good")} rise"{d(250)}>{R["heading"]}</div>'
             f'<div class="c-rows fit">{"".join(rows)}</div></div></div>\n  {note}')
@@ -158,7 +159,7 @@ def role_play(s, c):
     time = f'<span class="chip r-time rise"{d(500)}>⏱ {s["time"]}</span>' if s.get('time') else ''
     scen = ''
     if s.get('scenarios'):
-        cards = ''.join(f'<div class="r-scen step"><span class="r-n">{k + 1}</span><h4>{x["title"]}</h4><p>{x.get("text", "")}</p></div>'
+        cards = ''.join(f'<div class="r-scen step"><span class="r-n">{k + 1}</span><div class="r-sbody fit"><h4>{x["title"]}</h4><p>{x.get("text", "")}</p></div></div>'
                         for k, x in enumerate(s['scenarios']))
         lab = f'<h3 class="r-slabel rise"{d(550)}>{s.get("scenariosLabel", "Scenarios")}</h3>'
         scen = f'{lab}<div class="r-scens" style="grid-template-columns:repeat({len(s["scenarios"])},1fr)">{cards}</div>'

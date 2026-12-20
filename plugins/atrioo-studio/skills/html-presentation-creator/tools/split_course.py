@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Make a course from a range of slides of a converted course: one presentation per session.
 
-usage: python3 split_course.py <course> <first> <last> <newCourse> [--title "..."] [--id id]
+usage: python3 split_course.py <course> <first> <last> <newCourse> [--title "..."] [--id id] [--no-cover]
 
 Copies course.json with slides <first>..<last> (numbers as in the conversion report, from 1),
 the media those slides and the theme use, and the matching rows of conversion-report.md.
+When the range does not start with a cover, it adds one in front, made from the course's own
+cover (same photo and look) with the new title (--title), so every session opens like the first.
 Standard library only.
 """
 import argparse
@@ -26,19 +28,55 @@ def media_paths(obj, out):
     return out
 
 
+def title_lines(title, max_lines=4):
+    """A title split into 2 to 4 short lines for the cover."""
+    words = re.sub(r'<[^>]+>', '', title).split()
+    if len(words) <= 1:
+        return words or [title]
+    n = max(2, min(max_lines, (len(' '.join(words)) + 15) // 16))
+    per = -(-len(words) // n)
+    return [' '.join(words[i:i + per]) for i in range(0, len(words), per)][:max_lines]
+
+
+def make_cover(original, title, session):
+    """A cover for a session: the original cover's photo and badge, the session's title."""
+    base = original[0] if original and original[0].get('type') == 'cover' else {}
+    cov = {'type': 'cover', 'label': session or title, 'titleWords': title_lines(title)}
+    if session and session != title:
+        cov['subtitle'] = session
+    for k in ('image', 'art', 'badge', 'url'):
+        if base.get(k):
+            cov[k] = base[k]
+    return cov
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('course'); ap.add_argument('first', type=int); ap.add_argument('last', type=int); ap.add_argument('out')
     ap.add_argument('--title'); ap.add_argument('--id')
+    ap.add_argument('--no-cover', action='store_true', help='do not add a cover in front')
     a = ap.parse_args()
     with open(os.path.join(a.course, 'course.json'), encoding='utf-8') as f:
         c = json.load(f)
     n = len(c['slides'])
     if not 1 <= a.first <= a.last <= n:
         raise SystemExit(f'slides must be between 1 and {n}')
-    c['slides'] = c['slides'][a.first - 1:a.last]
+    original = c['slides']
+    course_title = c.get('title', '')
+    c['slides'] = original[a.first - 1:a.last]
     if a.title:
         c['title'] = a.title
+    added = 0
+    if not a.no_cover and c['slides'] and c['slides'][0].get('type') != 'cover':
+        first = c['slides'][0]
+        session = re.sub(r'<[^>]+>', '', a.title or first.get('title') or '').strip()
+        # the course's name on the cover, the session's name under it
+        if a.title and ':' in a.title:
+            name, session = [x.strip() for x in a.title.split(':', 1)]
+        else:
+            name = course_title or session
+        c['slides'].insert(0, make_cover(original, name, session))
+        added = 1
     if a.id:
         c['id'] = a.id
     os.makedirs(os.path.join(a.out, 'media'), exist_ok=True)
@@ -56,12 +94,12 @@ def main():
             if m:
                 k = int(m.group(1))
                 if a.first <= k <= a.last:
-                    keep.append(re.sub(r'^\| \d+ \|', f'| {k - a.first + 1} |', line))
+                    keep.append(re.sub(r'^\| \d+ \|', f'| {k - a.first + 1 + added} |', line))
             elif not keep:
                 rows.append(line)
         with open(os.path.join(a.out, 'conversion-report.md'), 'w', encoding='utf-8') as f:
             f.write(''.join(rows + keep))
-    print(f'{a.out}: slides {a.first} to {a.last} of {n} ({len(c["slides"])} slides)')
+    print(f'{a.out}: slides {a.first} to {a.last} of {n} ({len(c["slides"])} slides' + (', with a cover added as slide 1)' if added else ')'))
 
 
 if __name__ == '__main__':

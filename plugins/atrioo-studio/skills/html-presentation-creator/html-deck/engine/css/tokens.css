@@ -25,6 +25,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 /* steps (fragments) */
 .step{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
 .step.on{opacity:1;transform:none}
+html.fitting .step{transform:none!important;transition:none!important}
 
 /* common pieces */
 .logo{position:absolute;top:26px;right:34px;font-weight:700;font-size:30px;letter-spacing:-.5px;color:var(--cyan);z-index:5;line-height:1}

@@ -38,6 +38,8 @@ Your agent converts the original and redesigns it as a training session:
 /plugin install atrioo-studio@atrioo-studio
 ```
 
+After an update, start a new conversation (or restart the app): one that was already open keeps the old version.
+
 **GitHub Copilot, Codex, Gemini, Cursor and other agents**, with the [GitHub CLI](https://cli.github.com) 2.90 or later:
 
 ```bash

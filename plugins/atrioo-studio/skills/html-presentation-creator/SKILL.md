@@ -78,10 +78,10 @@ Read **all** of `<work>/course/ai-prompt.md`. It holds the teaching rules, the J
 
 **This skill changes three rules of `ai-prompt.md`:**
 - You do **not** have to keep every slide. Drop slides that add nothing (empty dividers, repeated logos), merge thin slides that belong together, split slides that are too dense. Keep the order of the slides you keep (`keep` numbers must go up).
-- There is **no limit** of one activity per 3 slides. Aim for interaction at least every 2 or 3 slides, as long as each activity serves the content.
+- There is **no limit** of one activity per 3 slides. Aim for interaction at least every 2 or 3 slides, as long as each activity serves the content. **At most 40% of the content slides may stay as text** (bullets, image-text, columns, table, quote), and never three in a row: a text slide is the exception, not the default. For each one ask whether it is really a model, a comparison, a dialogue, a question to the group or a set of cards.
 - "Do not force an activity" still holds, but a slide that asks the group to do something (Discuss, Reflect, Share, Match, Apply, a question to the room) **is** an activity: turn it into the matching interactive type instead of leaving it as text.
 
-The one limit of `--apply`: every picture in `course.json` (the `image` of a slide) must still be used once. If you drop or merge an image slide, put its picture on another slide.
+Pictures: `--apply` refuses image paths that are not in the original, but you may leave out a picture. A stock photo next to a few bullets is decoration: when an activity, a model or a comparison carries the content better, drop the photo. Keep pictures that carry meaning (a diagram, a screenshot, a chart, a photo the trainer talks about).
 
 **Rebuild what the conversion lost**, using what you saw:
 - an empty or wrong slide becomes what the original shows: "Questions?" → `section`, "Thank you" → `closing`, "In this class, you will" → `objectives`;
@@ -126,6 +126,14 @@ python3 <skill>/html-deck/converter/ai_enhance.py "<work>/course" --apply "<work
 ```
 
 If there are validation errors, fix `ai-answer.md` and apply it again. For later small changes you can edit `course.json` directly and validate it with `python3 <skill>/html-deck/build/validate.py "<work>/course/course.json"`.
+
+**Review the design** before you build:
+
+```bash
+python3 <skill>/tools/review_course.py "<work>/course"
+```
+
+It lists what must be fixed (too much text, text slides in a row, single line goals, "Slide N" titles, text too long for its box) and the text slides that look like a visual type. Fix every "Must fix" item, in `course.json` or with a new answer, and run it again until it ends without one. Look at every "Worth a look" item and change it unless you have a reason; say that reason in your summary.
 
 If the user asks for a faithful conversion with no activities, skip the redesign but still fix what the conversion lost.
 

@@ -20,6 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'build'))
 from renderers import render_slide  # noqa: E402
 from validate import validate  # noqa: E402
+import images  # noqa: E402
 
 ENGINE = os.path.join(ROOT, 'engine')
 VERSION = '0.1.0'
@@ -75,8 +76,8 @@ def data_uri(path):
 
 
 class Ctx:
-    def __init__(self, course, course_dir):
-        self.course, self.dir, self._assets = course, course_dir, {}
+    def __init__(self, course, course_dir, compress=True):
+        self.course, self.dir, self._assets, self.compress = course, course_dir, {}, compress
         logo = course.get('theme', {}).get('logo', {})
         if logo.get('image'):
             alt = escape(logo.get('alt', ''), quote=True)
@@ -89,8 +90,8 @@ class Ctx:
         p = os.path.join(self.dir, rel)
         if not os.path.isfile(p):
             raise SystemExit(f'missing asset: {rel} (looked in {self.dir})')
-        if p not in self._assets:
-            self._assets[p] = data_uri(p)
+        if p not in self._assets:   # big photos go in as a smaller copy (build/images.py); the original stays as it is
+            self._assets[p] = data_uri(images.smaller(p, self.dir) if self.compress else p)
         return self._assets[p]
 
     def logo(self, extra=''):
@@ -125,7 +126,7 @@ def load_i18n(course, course_dir):
     return out
 
 
-def build(course_dir, out_dir=None, fonts='embed'):
+def build(course_dir, out_dir=None, fonts='embed', compress=True):
     course_dir = os.path.abspath(course_dir)
     course = json.loads(rd(course_dir, 'course.json'))
     errors = validate(course)
@@ -135,7 +136,7 @@ def build(course_dir, out_dir=None, fonts='embed'):
     out_dir = out_dir or os.path.join(ROOT, 'dist', slug)
     os.makedirs(out_dir, exist_ok=True)
 
-    ctx = Ctx(course, course_dir)
+    ctx = Ctx(course, course_dir, compress)
     langs = course.get('languages', ['en'])
     slides = '\n'.join(render_slide(s, i + 1, ctx) for i, s in enumerate(course['slides']))
     css = '\n'.join(rd(ENGINE, 'css', f) for f in CSS_FILES[:5])   # tokens, slides, generic, polls, modes
@@ -192,8 +193,9 @@ if __name__ == '__main__':
     ap.add_argument('--fonts', choices=['embed', 'cdn'], default='embed',
                     help='embed (default): fonts inside the deck, no external requests; cdn: load them from Google Fonts')
     ap.add_argument('--scorm', action='store_true', help='also write <id>-scorm.zip (SCORM 1.2) for an LMS')
+    ap.add_argument('--no-compress', action='store_true', help='embed photos at full size (by default big photos go in smaller, see build/images.py)')
     a = ap.parse_args()
-    paths = build(a.course_dir, a.out, a.fonts)
+    paths = build(a.course_dir, a.out, a.fonts, not a.no_compress)
     if a.scorm:
         from scorm import make
         make(a.course_dir, os.path.dirname(paths['deck-learner.html']))
