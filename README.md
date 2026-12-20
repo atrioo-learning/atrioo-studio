@@ -1,4 +1,4 @@
-# formacion-html
+# atrioo Studio
 
 Plugin para **Claude Code** que convierte material de formación estático en **presentaciones HTML interactivas** para formación en directo.
 
@@ -35,7 +35,7 @@ En Claude Code:
 
 ```
 /plugin marketplace add mmartincebrian/formacion-html
-/plugin install formacion-html@formacion-html
+/plugin install atrioo-studio@atrioo-studio
 ```
 
 Requisitos: **Python 3.9 o superior**. No necesita librerías externas.
@@ -51,7 +51,7 @@ Pídeselo a Claude con tus palabras:
 
 > Convierte el Word a HTML tal cual, sin añadir actividades
 
-También puedes invocar la skill directamente con `/formacion-html:convertir-a-html`.
+También puedes invocar la skill directamente con `/atrioo-studio:convertir-a-html`.
 
 ## Cómo funciona
 
@@ -59,7 +59,7 @@ También puedes invocar la skill directamente con `/formacion-html:convertir-a-h
 original ──conversor──▶ course.json ──Claude añade actividades──▶ course.json ──build──▶ deck.html + deck-learner.html
 ```
 
-El motor **html-deck** está en `plugins/formacion-html/skills/convertir-a-html/html-deck/`:
+El motor **html-deck** está en `plugins/atrioo-studio/skills/convertir-a-html/html-deck/`:
 
 | Carpeta | Función |
 |---|---|

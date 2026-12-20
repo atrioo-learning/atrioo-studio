@@ -3,7 +3,7 @@
 # Usage: tools/sync-engine.sh /path/to/html-deck
 set -e
 SRC="${1:?Usage: tools/sync-engine.sh /path/to/html-deck}"
-DEST="$(cd "$(dirname "$0")/.." && pwd)/plugins/formacion-html/skills/convertir-a-html/html-deck"
+DEST="$(cd "$(dirname "$0")/.." && pwd)/plugins/atrioo-studio/skills/convertir-a-html/html-deck"
 rm -rf "$DEST"
 mkdir -p "$DEST"
 for d in build engine converter schema; do
