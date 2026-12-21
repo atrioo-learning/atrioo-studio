@@ -30,7 +30,7 @@ REQUIRED = {
     'rewrite': ['title', 'segments'],
     'branching': ['title', 'nodes'],
     'breathing': ['title'],
-    'poll-qr': ['title', 'url', 'question', 'options'],
+    'poll-qr': ['title', 'url', 'question'],
     'style-switch': ['title', 'styles', 'people', 'variants'],
     'sort-circles': ['title', 'zones', 'cards'],
     'traffic-light': ['title', 'levels'],

@@ -41,7 +41,7 @@ Check `theme` before you go on:
 - If it has `"source": "original"`, keep it. Do not replace it with your own colours or with atrioo's.
 - If you can see the original (images of the slides or the PDF) and `theme` does not match it, fix it in `course.json`: `theme.colors` (`primary` = titles, `accent` = main colour, `highlight` = second colour, `surface` = soft background, `ink` = text; all `#RRGGBB`), `theme.font` (font name) and `"source": "original"`.
 - If `theme` has no `source`, the file has no look of its own (plain text, Markdown or a PDF without colour) and the atrioo style would be used. **Ask the user** for their colours, font and logo before you build. If they do not give them, go on with the atrioo style and tell them.
-- If the user gives colours, a font or a logo, put them in `theme`: the logo goes in `theme.logo.image` as a path inside `media/`, with `alt`.
+- If the user gives colours, a font or a logo, put them in `theme`: the logo goes in `theme.logo.image` as a path inside `media/`, with `alt`. Edit `theme` in `course.json` itself, never in `ai-answer.md` (`--apply` refuses a changed theme). If `org` is empty, set it too: it is the logo's accessible name and goes on the action plan.
 
 The font is used when the computer showing the presentation has it installed. Otherwise Lato is used, which is embedded; the presentation never downloads fonts.
 
@@ -66,7 +66,13 @@ While you look, note:
 
   Then redesign and build each one in its own folder.
 
-## 3. Redesign it as a live session
+## 3. Design the live session
+
+**Choose the path first:**
+- **A. Redesign the slides** (below): a PowerPoint, or a PDF made from slides, where each slide already carries one idea.
+- **B. Design from the text** (section 3B): a Word file, a text or Markdown file, a PDF of documents (a report, a guide, an article, a manual), or slides that are walls of text. Converting a text gives a few slides full of paragraphs; redesigning those would keep the walls. Read the whole text and design the session from scratch.
+
+### 3A. Redesign the slides
 
 Generate the design instructions:
 
@@ -121,7 +127,7 @@ Every new slide needs a short `label` (the name in the slide list), as well as i
 | a short calming or focusing exercise | `breathing` |
 | self check in levels (energy, stress, readiness) | `traffic-light` |
 | what I control, influence or cannot control | `sort-circles` |
-| a poll in an external tool with a link or QR code | `poll-qr` |
+| a poll, survey or evaluation form in an external tool, with a link or QR code | `poll-qr` (leave `options` out for a form) |
 
 Also:
 - Add `objectives` after the cover and `closing` at the end if they are missing.
@@ -150,6 +156,45 @@ python3 <skill>/tools/review_course.py "<work>/course"
 It lists what must be fixed (too much text, text slides in a row, the same activity again and again, single line goals, "Slide N" titles, text too long for its box) and the text slides that look like a visual type. Fix every "Must fix" item, in `course.json` or with a new answer, and run it again until it ends without one. Look at every "Worth a look" item and change it unless you have a reason; say that reason in your summary.
 
 If the user asks for a faithful conversion with no activities, skip the redesign but still fix what the conversion lost.
+
+### 3B. Design from the text
+
+**1. Read all of it.** Write the whole text of the original, in order, to one file and read it from start to end before you plan anything:
+
+```bash
+python3 <skill>/tools/source_text.py "<work>/course"
+```
+
+It writes `<work>/course/source.md` and prints the word count. Also generate and read `ai-prompt.md` as in 3A (`ai_enhance.py --prompt-only`): you need its rules and the JSON schema of every slide type. Its conversion of the text into slides is only rough material.
+
+**2. Understand it.** Before you write any slide, answer for yourself: who is it for, what should they be able to do afterwards, what are the 3 to 5 big ideas, and what in the text is a model, a list of steps, a comparison, a case, a figure, a question or an example (see the table below).
+
+**3. Write a storyboard** in `<work>/course/storyboard.md`:
+- one line on the audience and the goal, and 2 to 4 learning goals;
+- 3 to 5 parts, each opened by a `section` slide;
+- for each slide: its one idea (one sentence), its type from the tables below, what is on screen (at most about 40 words) and what goes to the notes;
+- an activity at least every 2 or 3 slides; open with something that involves the group (`estimate`, `poll`, `word-cloud`), close with `action-plan` and `closing`.
+
+Size: roughly one content slide for every 60 to 100 words of teaching text, usually 12 to 30 slides. If the text would need more than 35, ask the user whether to make one presentation per part (then design each part as its own course) or to keep the essentials.
+
+**4. Write every slide new.** In `ai-answer.md`, the `slides` list holds only complete new slides, no `keep`. Short text on screen, the explanation in the notes (`notes.text`: what the trainer says) and in `explain` (for the learner). Every key idea of the text must be on a slide or in its notes, and nothing may be invented: no figures, studies, names or quotes that are not in the text. Then apply, review and build as in 3A. The report of `--apply` lists original texts not found word for word: with a text that is expected; check only that no key idea was lost.
+
+**From text to slides.** The same shapes appear in any text; give each its type:
+
+| The text has | Use |
+|---|---|
+| "three principles", "the five keys", a framework or acronym | `model` (one tile per part) |
+| a sequence of steps, a structure, a process | `model` with `flow: true`, or `chain` when each stage has its own strategy |
+| traps, mistakes or myths and how to avoid them | `compare` (mistake versus better way) or `flip-cards` (the mistake on the front, the fix on the back) |
+| different people, situations, roles or options, each with its own advice | `explore` |
+| a figure, a rule of thumb, a research result | `estimate` (the group guesses first) or `stats` |
+| a definition or a key term | `flip-cards` (the term on the front) or a `quiz` on it |
+| an example, a case, a short story | `conversation`, `chat-scenario` or `explore` (the tabs of the case) |
+| questions for the reader to reflect on | `open-question`, `scale` or `traffic-light` |
+| a self check or review questions | `scale`, `quiz` or `action-plan` |
+| something to apply after the session | `action-plan` |
+| a strong sentence of the author | `quote` |
+| what is visible versus what lies underneath | `iceberg` |
 
 ## 4. Build
 

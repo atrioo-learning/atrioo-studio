@@ -140,8 +140,8 @@ def compare(s, c):
     has_labels = any(r.get('label') for r in s['rows'])
     for r in s['rows']:
         lab = f'<div class="c-label">{r.get("label", "")}</div>' if has_labels else ''   # labels: a column of their own
-        rows.append(f'<div class="c-row step">{lab}<div class="c-cell l">{r["left"]}</div><span class="c-arrow" aria-hidden="true">{ARROW_SVG}</span>'
-                    f'<div class="c-cell r">{r["right"]}</div></div>')
+        rows.append(f'<div class="c-row step">{lab}<div class="c-cell l"><span>{r["left"]}</span></div><span class="c-arrow" aria-hidden="true">{ARROW_SVG}</span>'
+                    f'<div class="c-cell r"><span>{r["right"]}</span></div></div>')
     labels = ' labels' if has_labels else ''
     if has_labels and all(len(r.get('label', '')) <= 2 for r in s['rows']):
         labels += ' letters'     # the letters of an acronym: large, in the model's colour
@@ -233,9 +233,9 @@ def explore(s, c):
             body += '<ul>' + ''.join(f'<li>{x}</li>' for x in it['points']) + '</ul>'
         panels.append(f'<div class="x-panel fit{" on" if on else ""}" role="tabpanel" id="{uid}-xp{i}" aria-labelledby="{uid}-xt{i}">{body}</div>')
     hint = f'<p class="x-hint rise"{d(150)}><span class="chip">{s["hint"]}</span></p>' if s.get('hint') else ''
-    wh = ' with-hint' if hint else ''
+    wh = (' with-hint' if hint else '') + (' many' if len(items) >= 5 else '')
     return (f'{c.logo()}\n  {heading(s)}\n  {hint}\n'
-            f'  <div class="x-tabs rise{wh}"{d(200)} role="tablist" style="--n:{len(items)}">{"".join(tabs)}</div>\n'
+            f'  <div class="x-tabs rise{wh}" role="tablist" style="--d:200;--n:{len(items)}">{"".join(tabs)}</div>\n'
             f'  <div class="x-panels rise{wh}"{d(350)}>{"".join(panels)}</div>')
 
 

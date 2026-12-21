@@ -87,7 +87,7 @@ You never write HTML pages, CSS or JavaScript: you only fill course.json, follow
    - naming feelings -> `emotion-wheel`; physical signals of stress or emotion -> `body-map`;
    - a short calming or focusing exercise -> `breathing`; self-check in levels -> `traffic-light`;
    - what I control, influence or cannot control -> `sort-circles`;
-   - a poll run in an external tool with a link or QR code in the original -> `poll-qr`.
+   - a poll, survey or evaluation form in an external tool with a link or QR code in the original -> `poll-qr` (no "options" for a form).
    `stats`, `chat-scenario`, `section` and `closing` take an optional `image` (a photo already in
    the course): a section shows it across the whole slide, a closing on the right.
    Vary the activities: prefer the most specific type that fits, and avoid the same activity type
@@ -106,7 +106,7 @@ You never write HTML pages, CSS or JavaScript: you only fill course.json, follow
    No attributes with event handlers, no links, no scripts.
 7. Write in the language of the course (field "languages"[0]). Keep "id", "title", "org",
    "languages", "source" and "theme" unchanged, except "source.converter" which becomes
-   "rules-0.1+ai".
+   "rules-0.1+ai". If "org" is empty and the original names its organisation, you may fill it in.
 
 ## Output
 Reply with one ```json code block and no commentary. To save length, do not repeat what stays the same:
@@ -259,8 +259,11 @@ def lost_content(old, new):
 def check_unchanged(old, new):
     errs = []
     for k in ('id', 'org', 'languages', 'theme'):
+        if k == 'org' and not old.get('org'):
+            continue     # an empty organisation may be filled in (it names the logo and the plan footer)
         if old.get(k) != new.get(k):
-            errs.append(f'"{k}" must not change')
+            errs.append(f'"{k}" must not change' + (': leave it out of the answer and edit "theme" in course.json itself'
+                                                   if k == 'theme' else ''))
     # pictures: the AI may drop some (an activity can replace a photo slide) but never bring new ones
     old_imgs = {s['image'] for s in old['slides'] if s.get('image')}
     new_imgs = {s['image'] for s in new.get('slides', []) if isinstance(s, dict) and isinstance(s.get('image'), str) and s.get('image')}

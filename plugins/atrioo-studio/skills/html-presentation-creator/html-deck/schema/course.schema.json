@@ -1131,7 +1131,7 @@
           ]
         },
         {
-          "description": "Poll question with a QR code to an external poll tool.",
+          "description": "A QR code to an outside page: a poll tool, an evaluation form, a survey. Options are optional (leave them out for a form).",
           "properties": {
             "type": {
               "const": "poll-qr"
@@ -1164,8 +1164,7 @@
             "type",
             "title",
             "url",
-            "question",
-            "options"
+            "question"
           ]
         },
         {

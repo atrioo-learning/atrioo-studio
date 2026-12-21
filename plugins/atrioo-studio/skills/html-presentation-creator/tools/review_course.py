@@ -9,6 +9,7 @@ Prints what to fix, slide by slide, and exits with 1 while something must be fix
 - the same activity type three times in a row (four for quiz), or one type for more than 20% of the activities;
 - a stretch of 5 content slides without any activity;
 - learning goals with a single line, empty sections, "Slide N" titles;
+- titles that are sentences, and slides with more than about 120 words on screen;
 - text too long for its box (it would shrink to an unreadable size): bullets, model parts,
   comparison cells, role-play scenarios, flip cards.
 It also points at text slides that look like one of the visual types (model, compare, conversation,
@@ -66,6 +67,24 @@ def hint(s):
     if any(plain(x).endswith('?') for x in lines) and len(lines) >= 2:
         return 'a question activity (poll, quiz, open-question, word-cloud, flip-cards)'
     return ''
+
+
+OFF_SCREEN = {'notes', 'explain', 'label', 'pollId', 'chatHint', 'image', 'alt', 'url', 'type', 'theme', 'color', 'tone',
+              'result', 'correct', 'icon', 'letter', 'badge', 'from', 'tapLabel', 'ariaLabel'}
+MAX_SCREEN_WORDS = 120
+
+
+def screen_words(x, key=''):
+    """Words a slide shows on screen (notes, explain and settings left out)."""
+    if key in OFF_SCREEN:
+        return 0
+    if isinstance(x, str):
+        return words(x)
+    if isinstance(x, list):
+        return sum(screen_words(v) for v in x)
+    if isinstance(x, dict):
+        return sum(screen_words(v, k) for k, v in x.items())
+    return 0
 
 
 def long_text(i, s):
@@ -134,6 +153,12 @@ def review(course):
         if t == 'section' and not plain(s.get('title')):
             must.append(f'{i}: empty section.')
         must += long_text(i, s)
+        title = plain(s.get('title') or '')
+        if t not in FRAME and title and (len(title.split()) > 12 or re.search(r'([.;]|…|\.\.\.)$', title)):
+            must.append(f'{i}: the title is a sentence ("{title[:60]}"): give it a short title, 2 to 8 words, and put the sentence on the slide or in the notes.')
+        sw = screen_words(s)
+        if t not in FRAME and sw > MAX_SCREEN_WORDS:
+            must.append(f'{i}: {sw} words on screen (at most about {MAX_SCREEN_WORDS}): keep the key words, move the explanation to the notes or split the slide.')
         if t in TEXT:
             h = hint(s)
             if h:

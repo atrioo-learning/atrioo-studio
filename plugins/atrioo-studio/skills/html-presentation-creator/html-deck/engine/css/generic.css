@@ -197,6 +197,14 @@
 .s-explore .x-panels{position:absolute;left:64px;right:64px;top:290px;bottom:74px}
 .s-explore .x-panels.with-hint{top:318px}
 .s-explore .x-panel{position:absolute;inset:0;display:none;padding:24px 32px;border-radius:18px;background:#fff;border:2px solid var(--line);border-top:6px solid var(--blue);font-size:24px;line-height:1.4;overflow:hidden}
+/* 5 to 8 tiles: a column of tabs on the left, the panel on the right */
+.s-explore .x-tabs.many{right:auto;width:330px;bottom:74px;grid-template-columns:1fr;grid-auto-rows:1fr;gap:8px}
+.s-explore .x-tabs.many .x-tab{flex-direction:row;justify-content:flex-start;min-height:0;padding:6px 14px;gap:12px;text-align:left}
+.s-explore .x-tabs.many .x-ic{width:38px;height:38px;flex:none;font-size:19px}
+.s-explore .x-tabs.many .x-lb{font-size:17px;text-align:left}
+.s-explore .x-tabs.many .x-tab[aria-selected="true"]{transform:translateX(4px)}
+.s-explore .x-panels.many{left:414px;top:150px}
+.s-explore .x-panels.many.with-hint{top:178px}
 .s-explore .x-panel.on{display:block;animation:xIn .35s cubic-bezier(.2,.7,.2,1)}
 html.fitting .s-explore .x-panel{display:block}
 .s-explore .x-panel h3{font-size:1.2em;color:var(--blue);margin-bottom:.35em}

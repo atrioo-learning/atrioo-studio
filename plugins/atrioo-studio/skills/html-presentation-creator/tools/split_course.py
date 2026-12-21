@@ -6,7 +6,9 @@ usage: python3 split_course.py <course> <first> <last> <newCourse> [--title "...
 Copies course.json with slides <first>..<last> (numbers as in the conversion report, from 1),
 the media those slides and the theme use, and the matching rows of conversion-report.md.
 When the range does not start with a cover, it adds one in front, made from the course's own
-cover (same photo and look) with the new title (--title), so every session opens like the first.
+cover (same look) with the new title (--title), so every session opens like the first. When the
+range starts with the session's own cover converted as a picture slide (a large photo, a few words),
+that slide becomes the cover, with its own photo.
 Standard library only.
 """
 import argparse
@@ -38,8 +40,23 @@ def title_lines(title, max_lines=4):
     return [' '.join(words[i:i + per]) for i in range(0, len(words), per)][:max_lines]
 
 
-def make_cover(original, title, session):
-    """A cover for a session: the original cover's photo and badge, the session's title."""
+def words(obj):
+    if isinstance(obj, str):
+        return len(re.sub(r'<[^>]+>', ' ', obj).split())
+    if isinstance(obj, list):
+        return sum(words(v) for v in obj)
+    if isinstance(obj, dict):
+        return sum(words(v) for k, v in obj.items() if k not in ('notes', 'type', 'label', 'image', 'alt'))
+    return 0
+
+
+def session_cover(slide):
+    """True for a slide that is the session's own cover as a picture slide: a large photo and a few words."""
+    return slide.get('type') in ('image-text', 'section', 'image') and bool(slide.get('image')) and words(slide) <= 25
+
+
+def make_cover(original, title, session, own=None):
+    """A cover for a session: the original cover's look, the session's own photo when it has one, the session's title."""
     base = original[0] if original and original[0].get('type') == 'cover' else {}
     cov = {'type': 'cover', 'label': session or title, 'titleWords': title_lines(title)}
     if session and session != title:
@@ -47,6 +64,10 @@ def make_cover(original, title, session):
     for k in ('image', 'art', 'badge', 'url'):
         if base.get(k):
             cov[k] = base[k]
+    if own and own.get('image'):
+        cov['image'] = own['image']
+    if own and own.get('notes'):
+        cov['notes'] = own['notes']
     return cov
 
 
@@ -75,8 +96,11 @@ def main():
             name, session = [x.strip() for x in a.title.split(':', 1)]
         else:
             name = course_title or session
-        c['slides'].insert(0, make_cover(original, name, session))
-        added = 1
+        if session_cover(first):     # the session's own cover, converted as a picture slide: it becomes the cover
+            c['slides'][0] = make_cover(original, name, session, first)
+        else:
+            c['slides'].insert(0, make_cover(original, name, session))
+            added = 1
     if a.id:
         c['id'] = a.id
     os.makedirs(os.path.join(a.out, 'media'), exist_ok=True)
@@ -99,7 +123,8 @@ def main():
                 rows.append(line)
         with open(os.path.join(a.out, 'conversion-report.md'), 'w', encoding='utf-8') as f:
             f.write(''.join(rows + keep))
-    print(f'{a.out}: slides {a.first} to {a.last} of {n} ({len(c["slides"])} slides' + (', with a cover added as slide 1)' if added else ')'))
+    how = ', with a cover added as slide 1)' if added else (', slide 1 made the cover)' if c['slides'][0].get('type') == 'cover' and original[a.first - 1].get('type') != 'cover' else ')')
+    print(f'{a.out}: slides {a.first} to {a.last} of {n} ({len(c["slides"])} slides' + how)
 
 
 if __name__ == '__main__':

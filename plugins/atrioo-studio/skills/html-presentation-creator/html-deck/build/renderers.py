@@ -367,7 +367,7 @@ def breathing(s, c):
 
 
 def poll_qr(s, c):
-    opts = '\n    '.join(f'<div class="opt rise"{d(300 + 80 * i)}><i>{i + 1}</i>{o}</div>' for i, o in enumerate(s['options']))
+    opts = '\n    '.join(f'<div class="opt rise"{d(300 + 80 * i)}><i>{i + 1}</i>{o}</div>' for i, o in enumerate(s.get('options') or []))
     shown = s.get('urlText') or s['url'].split('://', 1)[-1]
     return f'''<div class="panel"></div>
   {c.logo()}

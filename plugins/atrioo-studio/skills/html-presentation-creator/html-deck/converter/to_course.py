@@ -246,8 +246,18 @@ class Mapper:
         # 1 cover: first slide, a title and little else
         # (a first slide that is already a list of three or more points is content, not a cover)
         small = all((im.get('pos') or {}).get('w', 1) * (im.get('pos') or {}).get('h', 1) < 0.06 for im in images)   # logos
-        if first and title and small and not tables and not videos and sum(words(p['text']) for p in paras) <= 25 \
-                and sum(1 for p in paras if p.get('bullet')) < 3:
+        # later covers: one file with several sessions repeats the cover (same layout as slide 1, or a layout
+        # named like a title slide) with each session's title; its photo is the cover photo
+        lay = re.sub(r'^\d+_', '', (sl.get('layout') or '').strip())     # PowerPoint copies a layout as 2_Title, 3_Title...
+        again = not first and lay and lay != 'PDF' and self.x.get('kind') != 'document' and not tables and not videos and not charts and texts and \
+            (lay == getattr(self, 'cover_layout', None) or re.search(r'(?i)^(title slide|title|portada|diapositiva de t[ií]tulo|cover)$', lay)) and \
+            (not small or re.search(r'(?i)\b(unit|session|module|part|day|lesson|unidad|sesi[oó]n|m[oó]dulo|parte|d[ií]a)\s*\d', ' '.join(p['text'] for p in paras)))
+        if (first and small and title or again) and not tables and not videos and sum(words(p['text']) for p in paras) <= 25 \
+                and sum(1 for p in paras if p.get('bullet')) < 3 and (title or again):
+            if again and not title:      # no title placeholder: the top text box is the title
+                top = min(texts, key=lambda s: (s.get('pos') or {}).get('y', 1))
+                title = ' '.join(p['text'] for p in top['paragraphs']).strip()
+                texts = [s for s in texts if s is not top]
             sub = next((s for s in texts if s['role'] == 'subtitle'), None) or next((s for s in texts if s['role'] == 'body'), None) \
                 or (max(texts, key=lambda s: max(p.get('size') or 0 for p in s['paragraphs'])) if texts else None)
             ws = plain(title).split()
@@ -261,6 +271,11 @@ class Mapper:
                 r['subtitle'] = ' '.join(p['html'] for p in sub['paragraphs'])
             if sl.get('layoutPhoto'):     # the photo of the original cover, kept in its layout
                 r['image'] = sl['layoutPhoto']['file']
+            big = [im for im in images if (im.get('pos') or {}).get('w', 0) * (im.get('pos') or {}).get('h', 0) >= 0.06]
+            if big:                       # a photo placed on the cover itself
+                r['image'] = max(big, key=lambda i: i['pos']['w'] * i['pos']['h'])['file']
+            if first:
+                self.cover_layout = lay
             return r, warn
 
         # 1b slides every training deck has, recognised by their words or their layout's name
