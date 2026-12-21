@@ -189,6 +189,9 @@ def validate(course):
     for k, v in (th.get('colors') or {}).items():
         if not (isinstance(v, str) and re.fullmatch(r'#[0-9A-Fa-f]{6}', v)):
             e.append(f'theme.colors.{k}: a colour as #RRGGBB')
+    pal = th.get('palette')
+    if pal is not None and not (isinstance(pal, list) and pal and all(isinstance(v, str) and re.fullmatch(r'#[0-9A-Fa-f]{6}', v) for v in pal)):
+        e.append('theme.palette: a list of colours as #RRGGBB')
     poll_ids = {}
     for i, s in enumerate(course['slides']):
         where = f'slide {i + 1}'

@@ -14,7 +14,7 @@ Your agent converts the original and redesigns it as a training session:
 - **Live activities**: poll, quiz, rating scale, word cloud, open question. The trainer adds the answers from the meeting chat, with no server.
 - **Click activities**: flip cards, sentence rewrites, drag and sort, quadrants, branching scenarios, action plan
 - Objectives, key ideas and timed trainer notes
-- **Keeps the look of each original**: colours, font, logo and cover photo from the PowerPoint, Word file or PDF, including colours applied by hand. The atrioo style is only used when the file has no look of its own (plain text or a PDF without colour).
+- **Keeps the look of each original**: colours, font, logo and cover photo from the PowerPoint, Word file or PDF, including colours applied by hand. When the file has no look of its own (plain text or a PDF without colour), it shows your slides in 10 ready-made looks so you can pick one.
 - **Two files**: `deck.html` for the trainer (notes and presenter view) and `deck-learner.html` for learners
 - Optional **SCORM 1.2** package to upload to an LMS
 - One single HTML file per version: it works offline and loads nothing from outside

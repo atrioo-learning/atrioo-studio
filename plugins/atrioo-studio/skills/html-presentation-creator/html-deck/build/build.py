@@ -126,9 +126,10 @@ def load_i18n(course, course_dir):
     return out
 
 
-def build(course_dir, out_dir=None, fonts='embed', compress=True):
+def build(course_dir, out_dir=None, fonts='embed', compress=True, course=None):
+    """course: an already loaded course.json to build in place of the file (images still come from course_dir)."""
     course_dir = os.path.abspath(course_dir)
-    course = json.loads(rd(course_dir, 'course.json'))
+    course = course or json.loads(rd(course_dir, 'course.json'))
     errors = validate(course)
     if errors:
         raise SystemExit('course.json is not valid:\n  - ' + '\n  - '.join(errors))

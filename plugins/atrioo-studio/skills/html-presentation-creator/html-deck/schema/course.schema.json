@@ -101,6 +101,14 @@
             }
           }
         },
+        "palette": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "description": "Colours of the parts of a model, in order (a part's own color wins). Absent = the engine's palette. Set by converter/themes.py."
+        },
         "css": {
           "type": "array",
           "items": {

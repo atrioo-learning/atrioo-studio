@@ -116,9 +116,10 @@ def _ink_on(hexcol):
 def model(s, c):
     """A model, acronym or process: one tile per part, built one by one (each arrow press shows the next)."""
     parts = s['parts']
+    pal = (c.course.get('theme') or {}).get('palette') or PALETTE   # a ready-made theme brings its own
     tiles = []
     for i, pt in enumerate(parts):
-        col = pt.get('color') or PALETTE[i % len(PALETTE)]
+        col = pt.get('color') or pal[i % len(pal)]
         letter = f'<div class="m-letter">{pt["letter"]}</div>' if pt.get('letter') else f'<div class="m-letter num">{i + 1}</div>'
         body = f'<p>{pt["text"]}</p>' if pt.get('text') else ''
         if pt.get('points'):

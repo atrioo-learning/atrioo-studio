@@ -40,7 +40,7 @@ This creates `course/` with `course.json`, `media/` and `conversion-report.md`.
 Check `theme` before you go on:
 - If it has `"source": "original"`, keep it. Do not replace it with your own colours or with atrioo's.
 - If you can see the original (images of the slides or the PDF) and `theme` does not match it, fix it in `course.json`: `theme.colors` (`primary` = titles, `accent` = main colour, `highlight` = second colour, `surface` = soft background, `ink` = text; all `#RRGGBB`), `theme.font` (font name) and `"source": "original"`.
-- If `theme` has no `source`, the file has no look of its own (plain text, Markdown or a PDF without colour) and the atrioo style would be used. **Ask the user** for their colours, font and logo before you build. If they do not give them, go on with the atrioo style and tell them.
+- If `theme` has no `source`, the file has no look of its own (plain text, Markdown or a PDF without colour). **Ask the user** for their colours, font and logo, or offer the ready-made looks (see "Choose a look" in step 4). If they give neither, show them the looks before you build.
 - If the user gives colours, a font or a logo, put them in `theme`: the logo goes in `theme.logo.image` as a path inside `media/`, with `alt`. Edit `theme` in `course.json` itself, never in `ai-answer.md` (`--apply` refuses a changed theme). If `org` is empty, set it too: it is the logo's accessible name and goes on the action plan.
 
 The font is used when the computer showing the presentation has it installed. Otherwise Lato is used, which is embedded; the presentation never downloads fonts.
@@ -206,6 +206,24 @@ python3 <skill>/html-deck/converter/link_check.py "<work>/course"
 
 It looks at each linked page. Pages that allow it open live in the deck; for the others it saves a snapshot (Chrome, Edge or Chromium needed) that the deck shows with an "Open the real page" button, or, without a snapshot, the deck opens the page in a new tab. Tell the user which links became snapshots and that a snapshot shows the page as it was today.
 
+
+### Choose a look
+
+Do this when the course has no look of its own (no `source` in `theme`), or when the user asks for another look. Skip it when the original's look is kept.
+
+```bash
+python3 <skill>/html-deck/converter/themes.py "<work>/course" --samples "<work>/looks"
+```
+
+It writes `<work>/looks/themes.html`: the cover and three of the course's own slides in each of 10 ready-made looks (colours, font and the colours of model parts, all readable on white). Give the user that path and ask them to pick a name. If you have a browser, look at the page yourself first and recommend one that fits the topic and the audience. Then apply it:
+
+```bash
+python3 <skill>/html-deck/converter/themes.py "<work>/course" --apply <name>
+```
+
+It keeps the logo and `org`. If the user gave their own colours instead, put them in `theme` as described in step 1. `python3 <skill>/html-deck/converter/themes.py --list` lists the looks in text.
+
+### Build the deck
 
 ```bash
 python3 <skill>/html-deck/build/build.py "<work>/course" --out "<work>"
