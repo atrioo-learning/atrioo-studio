@@ -9,6 +9,7 @@ Prints what to fix, slide by slide, and exits with 1 while something must be fix
 - the same activity type three times in a row (four for quiz), or one type for more than 20% of the activities;
 - a stretch of 5 content slides without any activity;
 - learning goals with a single line, empty sections, "Slide N" titles;
+- a practice in pairs or groups that the goals or the agenda announce and no later slide has;
 - titles that are sentences, and slides with more than about 120 words on screen;
 - text too long for its box (it would shrink to an unreadable size): bullets, model parts,
   comparison cells, role-play scenarios, flip cards.
@@ -121,6 +122,24 @@ def long_text(i, s):
     return issues
 
 
+PAIRS = re.compile(r'\b(in pairs|in trios|in small groups|role[- ]?plays?|breakout rooms?|en parejas|por parejas|en tr[ií]os|'
+                   r'en grupos peque[ñn]os|juegos? de rol(es)?)\b', re.I)
+
+
+def broken_promise(slides):
+    """A practice in pairs or groups that the goals or the agenda announce and no later slide has."""
+    for i, s in enumerate(slides, 1):
+        if s.get('type') != 'objectives' and not re.fullmatch(r'(the )?(agenda|contents?|contenidos?|[ií]ndice)', plain(s.get('title')).lower()):
+            continue
+        for x in texts(s):
+            m = PAIRS.search(plain(x))
+            if m and not any(o.get('type') == 'role-play' or (o.get('type') not in FRAME and PAIRS.search(plain(' '.join(
+                    [str(o.get(k) or '') for k in ('title', 'question', 'text', 'chatHint')] + texts(o))))) for o in slides[i:]):
+                return (f'{i}: it announces "{plain(x)[:80]}", but no later slide does it. Add it where it belongs '
+                        '(`role-play`, with cases taken from the original).')
+    return ''
+
+
 def review(course):
     slides = course['slides']
     must, should = [], []
@@ -144,6 +163,9 @@ def review(course):
         gap = 0 if t not in TEXT else gap + 1
         if gap == 5:
             must.append(f'{i - 4}–{i}: five content slides without an activity or a visual type.')
+    promise = broken_promise(slides)
+    if promise:
+        must.append(promise)
     for i, s in enumerate(slides, 1):
         t = s.get('type')
         if t == 'objectives' and len(s.get('items') or s.get('bullets') or []) < 2:

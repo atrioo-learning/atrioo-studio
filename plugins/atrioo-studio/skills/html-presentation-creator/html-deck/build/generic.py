@@ -116,6 +116,7 @@ def _ink_on(hexcol):
 def model(s, c):
     """A model, acronym or process: one tile per part, built one by one (each arrow press shows the next)."""
     parts = s['parts']
+    grow = {2: 32, 3: 30, 4: 27}.get(len(parts), 23)     # largest type when there is little text
     pal = (c.course.get('theme') or {}).get('palette') or PALETTE   # a ready-made theme brings its own
     tiles = []
     for i, pt in enumerate(parts):
@@ -126,7 +127,7 @@ def model(s, c):
             body += '<ul>' + ''.join(f'<li>{x}</li>' for x in pt['points']) + '</ul>'
         arrow = '<span class="m-arrow" aria-hidden="true"></span>' if s.get('flow') and i < len(parts) - 1 else ''
         tiles.append(f'<div class="m-part step" style="--mc:{a(col)};--mt:{_ink_on(col)}"><div class="m-head">{letter}<div class="m-name">{pt["name"]}</div></div>'
-                     f'<div class="m-body fit">{body}</div>{arrow}</div>')
+                     f'<div class="m-body fit" data-grow="{grow}">{body}</div>{arrow}</div>')
     note = f'<p class="cnote step">{s["note"]}</p>' if s.get('note') else ''
     wn = ' with-note' if note else ''
     return (f'{c.logo()}\n  {heading(s)}\n'
@@ -146,13 +147,14 @@ def compare(s, c):
     labels = ' labels' if has_labels else ''
     if has_labels and all(len(r.get('label', '')) <= 2 for r in s['rows']):
         labels += ' letters'     # the letters of an acronym: large, in the model's colour
+    few = len(s['rows']) <= 3          # taller rows and larger type
     note = f'<p class="cnote step">{s["note"]}</p>' if s.get('note') else ''
     wn = ' with-note' if note else ''
     return (f'{c.logo()}\n  {heading(s)}\n'
             f'  <div class="g-body{wn}"><div class="c-grid{labels}">' + ('<div></div>' if has_labels else '') +
             f'<div class="c-head l t-{tone(L, "bad")} rise"{d(150)}>{L["heading"]}</div><div></div>'
             f'<div class="c-head r t-{tone(R, "good")} rise"{d(250)}>{R["heading"]}</div>'
-            f'<div class="c-rows fit">{"".join(rows)}</div></div></div>\n  {note}')
+            f'<div class="c-rows{" few" if few else ""} fit" data-grow="{26 if has_labels else 32 if few else 28}">{"".join(rows)}</div></div></div>\n  {note}')
 
 
 def role_play(s, c):

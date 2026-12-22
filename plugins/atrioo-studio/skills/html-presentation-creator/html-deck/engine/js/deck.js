@@ -486,7 +486,8 @@
     const href=el.dataset.media || el.getAttribute('href') || ''; if(!/^https?:\/\//i.test(href)) return;
     e.preventDefault(); e.stopPropagation(); openMedia(href, el.dataset.mediaTitle || el.textContent, e);
   });
-  /* auto-fit: shrink the font of .fit boxes until their content fits (generic slides fed by long PPT text) */
+  /* auto-fit: shrink the font of .fit boxes until their content fits (generic slides fed by long PPT text);
+     data-grow="32" on a box: with little text the font grows first, up to that size, the same for all such boxes of the slide */
   function fitText(){
     // steps not shown yet sit 14px lower (their entrance animation): without this, that offset reads as overflow
     document.documentElement.classList.add('fitting');
@@ -498,8 +499,15 @@
         if(cs.position==='absolute' && parseFloat(cs.top)<60){ const k=ti.querySelector('.kicker'), kh=k?k.offsetHeight+6:0, wraps=()=>ti.offsetHeight-kh > fs*1.12*1.5; let fs=parseFloat(cs.fontSize), n=0;
           while(wraps() && fs>30 && n++<20){ fs-=2; ti.style.fontSize=fs+'px'; }
           if(wraps()){ ti.style.maxWidth='1040px'; while(wraps() && fs>26 && n++<30){ fs-=2; ti.style.fontSize=fs+'px'; } } } }
-      boxes.forEach(el=>{ el.style.fontSize=''; let fs=parseFloat(getComputedStyle(el).fontSize), n=0;
-        while((el.scrollHeight>el.clientHeight+1 || el.scrollWidth>el.clientWidth+1) && fs>12 && n++<60){ fs*=0.95; el.style.fontSize=fs.toFixed(1)+'px'; } });
+      const over = el => el.scrollHeight>el.clientHeight+1 || el.scrollWidth>el.clientWidth+1;
+      boxes.forEach(el=>el.style.fontSize='');
+      const grow=[...boxes].filter(el=>el.dataset.grow);
+      if(grow.length){ const max=Math.min(...grow.map(el=>+el.dataset.grow)), set=v=>grow.forEach(el=>el.style.fontSize=v?v.toFixed(1)+'px':'');
+        let fs=Math.max(...grow.map(el=>parseFloat(getComputedStyle(el).fontSize))), good=0;
+        while(!grow.some(over) && fs<max){ good=fs; fs=Math.min(max, fs*1.05); set(fs); }
+        if(good && grow.some(over)) set(good); }
+      boxes.forEach(el=>{ let fs=parseFloat(getComputedStyle(el).fontSize), n=0;
+        while(over(el) && fs>12 && n++<60){ fs*=0.95; el.style.fontSize=fs.toFixed(1)+'px'; } });
       if(hidden){ sl.style.display=''; sl.style.visibility=''; } });
     document.documentElement.classList.remove('fitting');
   }

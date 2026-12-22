@@ -63,10 +63,15 @@ def cover(s, c):
 
 
 def objectives(s, c):
+    n = len(s['items'])
+    # a few short goals fill the slide with large type; more, or longer ones, keep the compact grid
+    roomy = n <= 6 and sum(len(re.sub(r'<[^>]+>', '', t)) for t in s['items']) <= 320
+    grid = (f'<div class="grid roomy fit{" two" if n > 4 else ""}{" odd" if n % 2 else ""}" data-grow="30" style="--n:{(n + 1) // 2 if n > 4 else n}">'
+            if roomy else '<div class="grid">')
     items = '\n    '.join(f'<div class="item rise"{d(150 + 100 * i)}><span class="num">{CHECK_SVG}</span>{t}</div>' for i, t in enumerate(s['items']))
     return f'''{c.logo()}
   {heading(s)}
-  <div class="grid">
+  {grid}
     {items}
   </div>'''
 

@@ -20,6 +20,11 @@
 .s-obj .grid{position:absolute;left:64px;right:64px;top:140px;display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
 .s-obj .item{display:flex;gap:16px;align-items:flex-start;padding:18px 20px;border-radius:16px;background:#F6F9FB;border:1px solid #E6EDF2;font-size:20px;line-height:1.35}
 .s-obj .item:last-child{grid-column:1 / -1;background:var(--sky);border-color:transparent}
+.s-obj .grid.roomy{bottom:60px;height:min(calc(100% - 200px),calc(var(--n)*160px));font-size:20px;grid-template-columns:1fr;grid-auto-rows:1fr;gap:16px 28px}
+.s-obj .grid.roomy.two{grid-template-columns:1fr 1fr}
+.s-obj .roomy .item{font-size:1em;align-items:center;padding:12px 28px;gap:24px}
+.s-obj .roomy.two:not(.odd) .item:last-child{grid-column:auto}
+.s-obj .roomy .num{width:1.7em;height:1.7em}.s-obj .roomy .num svg{width:1em;height:1em}
 .s-obj .num{flex:none;width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid var(--cyan);display:grid;place-items:center}
 .s-obj .num svg{width:20px;height:20px}
 .s-obj .num path{stroke:var(--cyan);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30}
