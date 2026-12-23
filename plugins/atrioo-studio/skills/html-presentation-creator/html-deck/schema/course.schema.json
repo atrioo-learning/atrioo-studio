@@ -82,7 +82,7 @@
             }
           },
           "additionalProperties": false,
-          "description": "Brand colours (#RRGGBB). The converter takes them from the original's theme, adjusted for contrast on white; Studio's «Marca» card edits them."
+          "description": "Brand colours (#RRGGBB). The converter takes them from the original's theme, adjusted for contrast on white; a ready-made look (converter/themes.py) replaces them."
         },
         "logo": {
           "type": "object",
@@ -121,7 +121,7 @@
             "original",
             "custom"
           ],
-          "description": "Where the look comes from: original = read from the uploaded file, custom = edited in Studio. Absent = atrioo's default look."
+          "description": "Where the look comes from: original = read from the uploaded file, custom = a ready-made look or edited by hand. Absent = atrioo's default look."
         }
       }
     },

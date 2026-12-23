@@ -1,25 +1,47 @@
 #!/usr/bin/env python3
-"""Review a redesigned course before you build it: is it a live session, or still a text deck?
+"""What makes a course a live session: the rules for the AI and the review of its design (no AI in the review).
 
-usage: python3 review_course.py <course>
+    python3 converter/live_design.py courses/<id>     what to fix; exit code 1 while something must be fixed
+    python3 converter/live_design.py --rules          the rules, to add to the instructions of ai_enhance.py
 
-Prints what to fix, slide by slide, and exits with 1 while something must be fixed:
-- too many text slides (bullets, image-text, columns, table, quote): at most 40% of the content slides;
-- three or more text slides in a row with nothing for the group to do;
-- the same activity type three times in a row (four for quiz), or one type for more than 20% of the activities;
-- a stretch of 5 content slides without any activity;
-- learning goals with a single line, empty sections, "Slide N" titles;
-- a practice in pairs or groups that the goals or the agenda announce and no later slide has;
-- titles that are sentences, and slides with more than about 120 words on screen;
-- text too long for its box (it would shrink to an unreadable size): bullets, model parts,
-  comparison cells, role-play scenarios, flip cards.
-It also points at text slides that look like one of the visual types (model, compare, conversation,
-role-play, flip cards). Standard library only.
+Part of the engine, shared by Studio (web/server.py) and the atrioo-studio skill: change it here only.
+LIVE_RULES go after the instructions of ai_enhance.py and replace some of them: those are careful (few
+activities, every slide kept); these ask for a real workshop. review() finds what still looks like a text
+deck: too much text or too many text slides in a row, the same activity again and again, stretches without
+any activity, text too long for its box, a practice that the agenda announces and no slide has.
+review_prompt() asks the AI to fix it. Standard library only.
 """
 import json
 import os
 import re
 import sys
+
+LIVE_RULES = """
+## Rules for this session (they REPLACE any rule above that says otherwise)
+- The limit "at most one new activity per 3 slides" does NOT apply. Aim for something the group does at
+  least every 2 or 3 slides, as long as it serves the content.
+- At most 40% of the content slides may stay as text (bullets, image-text, columns, table, quote), and
+  never three in a row. For each one ask whether it is really a model, a comparison, a dialogue, a set of
+  cards to explore or a question to the group.
+- Slides that ask the group to do something (discuss, reflect, share, match, practise) become the matching
+  interactive type. So do activities that only the trainer notes or the agenda mention: "one word" ->
+  `word-cloud`, practice in pairs -> `role-play` with cases taken from the original, "the conversation you
+  will have this week" -> `action-plan`.
+- You do NOT have to keep every slide as a slide: merge thin slides that belong together, drop empty
+  dividers and split dense ones. The CONTENT still stays: every idea of the original must be on a slide or
+  in the notes. Keep the order ("keep" numbers go up).
+- Begin with `objectives` after the cover (an agenda can become it) and end with `action-plan` and
+  `closing` (the takeaways can go in its points), when the content allows it. In a very short deck, or one
+  that is not training, add only what makes sense.
+- Vary: no activity type three times in a row (up to 4 `quiz` in a series) and none for more than a fifth
+  of the activities when there are 8 or more. `flip-cards` works best with 2 or 4 cards with short fronts
+  (1 to 4 words); leave out `hint` and `quote` when there is no quotation, so that the cards take the whole slide.
+- Short text on screen: titles of 2 to 8 words, at most 7 bullets, about 40 words per slide and never more
+  than 120; model parts up to 25 words; comparison cells and messages one short sentence. The explanation
+  goes to notes.text and `explain`.
+- Never make up data, studies, quotes or names. New examples come from the original or from common sense,
+  and the notes say which ones are invented.
+"""
 
 TEXT = {'bullets', 'image-text', 'columns', 'table', 'quote'}
 FRAME = {'cover', 'section', 'closing', 'objectives', 'video'}
@@ -163,9 +185,6 @@ def review(course):
         gap = 0 if t not in TEXT else gap + 1
         if gap == 5:
             must.append(f'{i - 4}–{i}: five content slides without an activity or a visual type.')
-    promise = broken_promise(slides)
-    if promise:
-        must.append(promise)
     for i, s in enumerate(slides, 1):
         t = s.get('type')
         if t == 'objectives' and len(s.get('items') or s.get('bullets') or []) < 2:
@@ -185,6 +204,9 @@ def review(course):
             h = hint(s)
             if h:
                 should.append(f'{i} ({t}, "{plain(s.get("title"))[:50]}"): looks like {h}.')
+    promise = broken_promise(slides)
+    if promise:
+        must.append(promise)
     # variety: the same activity again and again tires the group
     acts = [(i, s.get('type')) for i, s in content if s.get('type') not in TEXT | {'model', 'compare'}]
     k = 0
@@ -202,16 +224,29 @@ def review(course):
         for t, n in sorted(count.items(), key=lambda x: -x[1]):
             if n / len(acts) > MAX_TYPE_SHARE and n > 2:
                 must.append(f'{n} of {len(acts)} activities are {t} ({n / len(acts):.0%}); at most {MAX_TYPE_SHARE:.0%}. '
-                            'Look in the table of the skill for more specific types (stats, estimate, chain, iceberg, reframe, sort-circles...).')
+                            'Look for more specific types that fit (stats, estimate, chain, iceberg, reframe, sort-circles...).')
     used = {s.get('type') for s in slides}
     if not used & VISUAL and len(content) >= 8:
         should.append('No visual type at all (model, compare, conversation, role-play): models, comparisons, dialogues and role plays in the original should use them.')
     return must, should
 
 
+def review_prompt(numbered, must, should):
+    """Ask once for the design problems to be fixed. numbered: the course with its slide numbers."""
+    return ('The course.json you returned (expanded below, slides numbered in "#") is valid, but the review of '
+            'the design found this to fix:\n- ' + '\n- '.join(must[:20]) +
+            ('\n\nIdeas, only where they fit:\n- ' + '\n- '.join(should[:10]) if should else '') +
+            '\n\nFix these problems and leave the rest as it is, without losing content. Answer in the same short form as '
+            'before, where {"keep": n} and "set" now refer to the slides numbered below. One ```json code block, '
+            'no commentary.\n\n```json\n' + numbered + '\n```')
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
+    if sys.argv[1] == '--rules':
+        print(LIVE_RULES.strip())
+        return
     with open(os.path.join(sys.argv[1], 'course.json'), encoding='utf-8') as f:
         course = json.load(f)
     must, should = review(course)
@@ -220,11 +255,9 @@ def main():
         types[s.get('type')] = types.get(s.get('type'), 0) + 1
     print(f'{len(course["slides"])} slides: ' + ', '.join(f'{k} {v}' for k, v in sorted(types.items(), key=lambda x: -x[1])))
     if must:
-        print('\nMust fix:')
-        print('\n'.join(f'- {x}' for x in must))
+        print('\nMust fix:\n' + '\n'.join(f'- {x}' for x in must))
     if should:
-        print('\nWorth a look:')
-        print('\n'.join(f'- {x}' for x in should))
+        print('\nWorth a look:\n' + '\n'.join(f'- {x}' for x in should))
     if not must and not should:
         print('Nothing to fix.')
     sys.exit(1 if must else 0)

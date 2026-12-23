@@ -150,7 +150,7 @@ If there are validation errors, fix `ai-answer.md` and apply it again. For later
 **Review the design** before you build:
 
 ```bash
-python3 <skill>/tools/review_course.py "<work>/course"
+python3 <skill>/html-deck/converter/live_design.py "<work>/course"
 ```
 
 It lists what must be fixed (too much text, text slides in a row, the same activity again and again, single line goals, "Slide N" titles, text too long for its box, a practice in pairs that the agenda announces and no slide has) and the text slides that look like a visual type. Fix every "Must fix" item, in `course.json` or with a new answer, and run it again until it ends without one. Look at every "Worth a look" item and change it unless you have a reason; say that reason in your summary.

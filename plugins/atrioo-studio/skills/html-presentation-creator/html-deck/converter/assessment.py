@@ -8,7 +8,7 @@
 The same questions go at the start (test "pre", the learner's starting point) and before the end
 (test "post", what was learnt). They are ordinary quiz slides marked with "test": in the learner
 version the initial test does not show the answer, and the SCORM package reports both scores and
-every answer to the LMS. Questions are written by the AI; the trainer checks them in Studio.
+every answer to the LMS. Questions are written by the AI; the trainer checks them.
 """
 import argparse
 import json
@@ -98,7 +98,7 @@ Course: {strip(course.get('title', ''))}
 
 
 def parse_answer(text):
-    """Questions found in an AI answer, or ValueError with a reason in Spanish (shown in Studio)."""
+    """Questions found in an AI answer, or ValueError with a reason in Spanish."""
     text = (text or '').strip()
     cands = re.findall(r'```(?:json)?\s*\n(.*?)\n```', text, re.S) + [text]
     if '{' in text:
