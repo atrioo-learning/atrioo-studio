@@ -96,7 +96,15 @@
 /* ---------- model: one tile per part, shown one by one ---------- */
 .s-model .title,.s-cmp .title,.s-role .title{max-width:1000px}
 .s-model .g-body.with-note,.s-cmp .g-body.with-note{bottom:130px}
-.s-model .m-row{display:grid;gap:16px;height:100%}
+/* the tiles are as tall as their text asks for, in the middle; with a lot of text they take the whole height */
+.s-model .g-body{display:flex;flex-direction:column;justify-content:center}
+.s-model .m-row{display:grid;grid-template-rows:minmax(0,1fr);gap:16px;min-height:min(300px,100%);max-height:100%}
+.s-model .roomy .m-head{padding:26px 12px 22px}
+.s-model .roomy .m-letter{font-size:132px}
+.s-model .roomy .m-letter.num{font-size:96px}
+.s-model .roomy .m-name{font-size:26px;margin-top:10px}
+.s-model .roomy .m-body{padding:26px 24px 30px}
+.s-model .roomy .m-arrow{top:88px}
 .s-model .m-part{position:relative;display:flex;flex-direction:column;min-height:0;border-radius:20px;overflow:visible;background:color-mix(in srgb,var(--mc) 12%,#fff)}
 .s-model .m-head{background:var(--mc);color:var(--mt,#fff);border-radius:20px 20px 0 0;padding:18px 12px 14px;text-align:center}
 .s-model .m-letter{font-size:96px;font-weight:900;line-height:1}
@@ -206,8 +214,16 @@
 .s-explore .x-tabs.many .x-tab[aria-selected="true"]{transform:translateX(4px)}
 .s-explore .x-panels.many{left:414px;top:150px}
 .s-explore .x-panels.many.with-hint{top:178px}
-.s-explore .x-panel.on{display:block;animation:xIn .35s cubic-bezier(.2,.7,.2,1)}
-html.fitting .s-explore .x-panel{display:block}
+.s-explore .x-panel.on{display:flex;flex-direction:column;animation:xIn .35s cubic-bezier(.2,.7,.2,1)}
+html.fitting .s-explore .x-panel{display:flex;flex-direction:column}
+/* short texts: in the middle of the panel; larger tiles (tall) when they are only a few lines */
+.s-explore .x-tabs.tall .x-tab{min-height:178px;gap:14px}
+.s-explore .x-tabs.tall .x-ic{width:76px;height:76px;font-size:38px}
+.s-explore .x-tabs.tall .x-lb{font-size:24px}
+.s-explore .x-panels.tall{top:350px}
+.s-explore .x-panels.tall.with-hint{top:378px}
+.s-explore .roomy .x-panel>:first-child{margin-top:auto}
+.s-explore .roomy .x-panel>:last-child{margin-bottom:auto}
 .s-explore .x-panel h3{font-size:1.2em;color:var(--blue);margin-bottom:.35em}
 .s-explore .x-panel p + ul{margin-top:.5em}
 .s-explore .x-panel ul{list-style:none;display:flex;flex-direction:column;gap:.35em}

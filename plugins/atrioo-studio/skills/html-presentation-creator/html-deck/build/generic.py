@@ -116,7 +116,10 @@ def _ink_on(hexcol):
 def model(s, c):
     """A model, acronym or process: one tile per part, built one by one (each arrow press shows the next)."""
     parts = s['parts']
-    grow = {2: 32, 3: 30, 4: 27}.get(len(parts), 23)     # largest type when there is little text
+    grow = {2: 38, 3: 34, 4: 30}.get(len(parts), 25)     # largest type when there is little text
+    # very short texts and names that fit: a larger head too
+    roomy = len(parts) <= 4 and all(len(pt.get('text') or '') + sum(len(x) + 20 for x in pt.get('points') or []) <= 80
+                                    and max(map(len, pt['name'].split() or [''])) <= 11 for pt in parts)
     pal = (c.course.get('theme') or {}).get('palette') or PALETTE   # a ready-made theme brings its own
     tiles = []
     for i, pt in enumerate(parts):
@@ -131,7 +134,7 @@ def model(s, c):
     note = f'<p class="cnote step">{s["note"]}</p>' if s.get('note') else ''
     wn = ' with-note' if note else ''
     return (f'{c.logo()}\n  {heading(s)}\n'
-            f'  <div class="g-body{wn}"><div class="m-row{" flow" if s.get("flow") else ""}" style="grid-template-columns:repeat({len(parts)},1fr)">{"".join(tiles)}</div></div>\n  {note}')
+            f'  <div class="g-body{wn}"><div class="m-row{" flow" if s.get("flow") else ""}{" roomy" if roomy else ""}" style="grid-template-columns:repeat({len(parts)},1fr)">{"".join(tiles)}</div></div>\n  {note}')
 
 
 def compare(s, c):
@@ -223,6 +226,11 @@ def explore(s, c):
     """Tiles to click (stages, areas, options, tabs of a case): each one shows its own detail in the panel below."""
     items = s['items']
     uid = f'x{next(_XID)}'      # ids for tab and panel, unique in the deck
+    # little to say in every tile: larger type, in the middle of the panel, so that the slide does not look empty
+    roomy = all(len(it.get('text') or '') + sum(len(x) + 30 for x in it.get('points') or []) <= 170 for it in items)
+    # larger tiles too, only when every text is a few lines: they take height from the panel
+    lines = max((len(it.get('text') or '') + 59) // 60 + sum((len(x) + 59) // 60 for x in it.get('points') or []) for it in items)
+    tall = roomy and lines <= 3 and len(items) < 5
     tabs, panels = [], []
     for i, it in enumerate(items):
         on = i == 0
@@ -234,9 +242,9 @@ def explore(s, c):
             body += f'<p>{it["text"]}</p>'
         if it.get('points'):
             body += '<ul>' + ''.join(f'<li>{x}</li>' for x in it['points']) + '</ul>'
-        panels.append(f'<div class="x-panel fit{" on" if on else ""}" role="tabpanel" id="{uid}-xp{i}" aria-labelledby="{uid}-xt{i}">{body}</div>')
+        panels.append(f'<div class="x-panel fit{" on" if on else ""}" data-grow="{36 if roomy else 30}" role="tabpanel" id="{uid}-xp{i}" aria-labelledby="{uid}-xt{i}">{body}</div>')
     hint = f'<p class="x-hint rise"{d(150)}><span class="chip">{s["hint"]}</span></p>' if s.get('hint') else ''
-    wh = (' with-hint' if hint else '') + (' many' if len(items) >= 5 else '')
+    wh = (' with-hint' if hint else '') + (' many' if len(items) >= 5 else '') + (' roomy' if roomy else '') + (' tall' if tall else '')
     return (f'{c.logo()}\n  {heading(s)}\n  {hint}\n'
             f'  <div class="x-tabs rise{wh}" role="tablist" style="--d:200;--n:{len(items)}">{"".join(tabs)}</div>\n'
             f'  <div class="x-panels rise{wh}"{d(350)}>{"".join(panels)}</div>')
